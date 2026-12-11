@@ -44,11 +44,15 @@ Chạy từ thư mục gốc của repo.
 | Test backend | `docker compose exec api pytest` |
 | Lint và định dạng | `docker compose exec api ruff check .` và `ruff format --check .` |
 | Kiểm tra kiểu | `docker compose exec api pyright` |
+| Áp dụng migration | `docker compose exec api alembic upgrade head` |
+| Tạo migration mới | `docker compose exec api alembic revision --autogenerate -m "<mô tả>"` |
 | Build frontend (có kiểm tra kiểu) | `cd frontend && npm ci && npm run build` |
 | Lint frontend | `cd frontend && npm run lint` |
 | Sinh lại kiểu TypeScript từ API | `cd frontend && npm run gen:api` (backend phải đang chạy) |
 
-Có thể chạy `pytest`, `ruff`, `pyright` trên máy bằng `cd backend && uv run <lệnh>` khi `postgres` và `redis` của Compose đang chạy.
+Có thể chạy `pytest`, `ruff`, `pyright` trên máy bằng `cd backend && uv run <lệnh>`.
+
+`pytest` cần PostgreSQL và Redis thật: nếu `postgres` và `redis` của Compose chưa chạy thì các test của `/api/health` sẽ lỗi. Đó là lỗi môi trường, không phải lỗi code; bật stack rồi chạy lại.
 
 Trước khi báo xong việc, cả `pytest`, `ruff check`, `pyright` và build frontend phải qua. CI chạy đúng bốn bước này.
 
@@ -60,7 +64,7 @@ Các quy ước này áp dụng cho mọi module; đừng tự đặt kiểu ri�
 - Cặp tiền viết liền, chữ hoa (`BTCUSDT`). Khung thời gian là một trong `1m`, `5m`, `15m`, `30m`, `1h`, `2h`, `4h`, `1d`. Tên sàn viết thường (`binance`).
 - Tín hiệu là `BUY`, `SELL`, `HOLD`. Giá và khối lượng là `float`. `pnl_pct` và các metric là tỉ lệ (0,05 nghĩa là 5%).
 - Tên trường JSON là `snake_case` ở backend, API và cả frontend; không đổi sang camelCase.
-- Mọi kiểu hợp đồng kế thừa `ContractModel` và từ chối trường lạ.
+- Kiểu hợp đồng mới kế thừa `ContractModel` (từ chối trường lạ). Event mới kế thừa `Event` trong `app/contracts/events.py`.
 - `spec_hash(spec)` là định danh của strategy. Hàm này không tự điền tham số mặc định: bên tạo spec phải điền đủ tham số trước khi hash. Luôn dùng `spec_hash`, không tự hash JSON.
 - `Strategy.analyze` trả về `pandas.Series` các `Signal` có cùng index `open_time` với bảng nến.
 - Kiểu TypeScript của API sinh từ OpenAPI vào `frontend/src/api/schema.d.ts`; không sửa tay file này. Chỉ message WebSocket được viết tay ở `frontend/src/api/ws-messages.ts`.
@@ -90,6 +94,7 @@ Các quy ước này áp dụng cho mọi module; đừng tự đặt kiểu ri�
 - Viết hành vi thật, không mock hay dữ liệu giả để qua test. Test của `/api/health` dùng PostgreSQL và Redis thật.
 - Không ghi mã plan, số phase hay mã review vào comment, tên test, tên migration hay commit.
 - Không commit `.env`, token hay mật khẩu thật. Biến môi trường mới phải được ghi vào `.env.example`.
+- Code, comment và chữ trên giao diện viết bằng tiếng Anh; tài liệu (`README.md`, `docs/`, `plans/`) viết bằng tiếng Việt.
 
 ## Git
 
@@ -99,7 +104,8 @@ Các quy ước này áp dụng cho mọi module; đừng tự đặt kiểu ri�
 
 ## Lưu ý môi trường
 
-- Cổng cố định: `api` 8000, frontend 5173, PostgreSQL 5432, Redis 6379. Vite dùng `strictPort`: nếu 5173 bận thì dừng tiến trình đang giữ cổng, không tự đổi cổng.
+- Phiên bản: Python 3.12, Node từ 22.22 trở lên. TypeScript ghim ở 5.9 vì `openapi-typescript` chưa hỗ trợ bản mới hơn; không tự nâng.
+- Cổng cố định: `api` 8000, frontend 5173, PostgreSQL 5432, Redis 6379. Vite dùng `strictPort` nên báo lỗi khi 5173 bận. Chỉ dừng tiến trình do chính mình khởi động; nếu cổng do tiến trình của người dùng hay project khác giữ thì không được tắt, hãy hỏi người dùng hoặc chạy tạm bằng `npx vite --port 5174`.
 - Database mặc định: user `postgres`, database `cryptoinsight`; đổi qua `.env`.
 - `GET /api/health` luôn trả HTTP 200; xem trường `status` (`ok` hoặc `degraded`) để biết tình trạng. `status` là `degraded` khi không có worker nào.
 - Đặt repo ở đường dẫn không có dấu tiếng Việt. Trên macOS, đường dẫn có dấu làm `docker compose build` báo lỗi "additional privileges requested"; cách chữa tạm là chạy với `BUILDX_BAKE_ENTITLEMENTS_FS=0`.
