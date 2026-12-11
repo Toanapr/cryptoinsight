@@ -1,7 +1,7 @@
 ---
 phase: 0
 title: "Hợp đồng chung và khung repo"
-status: pending
+status: in-progress
 priority: P1
 effort: "2d"
 dependencies: []
@@ -162,25 +162,25 @@ Buổi họp đầu, cả nhóm, khoảng 2 giờ:
 
 Sau buổi họp, mỗi người một nhánh:
 
-- [ ] D: tạo `docker-compose.yml` với năm service `postgres`, `redis`, `api`, `worker`, `sentiment`. Service `sentiment` đặt trong profile riêng để mặc định không khởi động.
-- [ ] D: tạo `backend/pyproject.toml` với `uv`, cố định version Python, nhóm dependency riêng cho sentiment; tạo `backend/Dockerfile` và `.env.example`.
-- [ ] D: viết `backend/app/db.py` (engine SQLAlchemy đồng bộ, session, `Base`) và cấu hình Alembic kết nối PostgreSQL, chưa có migration nào.
-- [ ] B: viết các kiểu trong `contracts/` (trừ `events.py`) và hàm tính `spec_hash`.
-- [ ] B: khai báo `Strategy` và `Combiner` trong `strategy/base.py`.
-- [ ] C: viết `contracts/events.py`; khai báo `EventBus`, `JobQueue`, `StrategyGenerator`.
-- [ ] C: viết `worker.py` khởi động một RQ worker nghe hàng đợi `backtest`.
-- [ ] A: dựng `frontend/` bằng Vite; cấu hình proxy `/api` và `/ws` sang cổng 8000; khung giao diện có thanh điều hướng với bốn mục Chart, Search, Leaderboard, News.
-- [ ] A: khai báo `MarketDataProvider`.
+- [x] D: tạo `docker-compose.yml` với năm service `postgres`, `redis`, `api`, `worker`, `sentiment`. Service `sentiment` đặt trong profile riêng để mặc định không khởi động.
+- [x] D: tạo `backend/pyproject.toml` với `uv`, cố định version Python, nhóm dependency riêng cho sentiment; tạo `backend/Dockerfile` và `.env.example`.
+- [x] D: viết `backend/app/db.py` (engine SQLAlchemy đồng bộ, session, `Base`) và cấu hình Alembic kết nối PostgreSQL, chưa có migration nào.
+- [x] B: viết các kiểu trong `contracts/` (trừ `events.py`) và hàm tính `spec_hash`.
+- [x] B: khai báo `Strategy` và `Combiner` trong `strategy/base.py`.
+- [x] C: viết `contracts/events.py`; khai báo `EventBus`, `JobQueue`, `StrategyGenerator`.
+- [x] C: viết `worker.py` khởi động một RQ worker nghe hàng đợi `backtest`.
+- [x] A: dựng `frontend/` bằng Vite; cấu hình proxy `/api` và `/ws` sang cổng 8000; khung giao diện có thanh điều hướng với bốn mục Chart, Search, Leaderboard, News.
+- [x] A: khai báo `MarketDataProvider`.
 
 ### Ngày 2 (13/12)
 
-- [ ] D: viết `GET /api/health` kiểm tra PostgreSQL, Redis và đếm số RQ worker đang chạy; viết `test_health.py`.
-- [ ] D: viết `backend/sentiment.Dockerfile` cài `torch` bản CPU và lưu model vào volume; build thử một lần.
-- [ ] D: viết `.github/workflows/ci.yml` chạy `ruff`, `pyright`, `pytest` và build frontend.
-- [ ] D: viết `README.md` với các bước cài đặt và chạy; khai báo `NewsProvider`, `SentimentAnalyzer`.
-- [ ] C: viết `/ws` nhận `subscribe` và `unsubscribe`, trả lời xác nhận; viết hàm `broadcast(channel, message_type, data)` để các module phát dữ liệu xuống đúng kênh; `message_type` là trường `type` của message. Chưa có module nào phát dữ liệu ở phase này.
-- [ ] B: viết `test_contracts.py`: mỗi kiểu chuyển sang JSON rồi đọc lại phải giữ nguyên; hai spec giống nhau nhưng khác thứ tự khóa phải cho cùng `spec_hash`; hai spec khác tham số phải cho `spec_hash` khác nhau.
-- [ ] A: sinh `schema.d.ts` từ OpenAPI; trang kiểm tra hiển thị kết quả `GET /api/health` và trạng thái kết nối `/ws`.
+- [x] D: viết `GET /api/health` kiểm tra PostgreSQL, Redis và đếm số RQ worker đang chạy; viết `test_health.py`.
+- [x] D: viết `backend/sentiment.Dockerfile` cài `torch` bản CPU và lưu model vào volume; build thử một lần.
+- [x] D: viết `.github/workflows/ci.yml` chạy `ruff`, `pyright`, `pytest` và build frontend.
+- [x] D: viết `README.md` với các bước cài đặt và chạy; khai báo `NewsProvider`, `SentimentAnalyzer`.
+- [x] C: viết `/ws` nhận `subscribe` và `unsubscribe`, trả lời xác nhận; viết hàm `broadcast(channel, message_type, data)` để các module phát dữ liệu xuống đúng kênh; `message_type` là trường `type` của message. Chưa có module nào phát dữ liệu ở phase này.
+- [x] B: viết `test_contracts.py`: mỗi kiểu chuyển sang JSON rồi đọc lại phải giữ nguyên; hai spec giống nhau nhưng khác thứ tự khóa phải cho cùng `spec_hash`; hai spec khác tham số phải cho `spec_hash` khác nhau.
+- [x] A: sinh `schema.d.ts` từ OpenAPI; trang kiểm tra hiển thị kết quả `GET /api/health` và trạng thái kết nối `/ws`.
 - [ ] Cả nhóm: xem và gộp các pull request vào `main`.
 - [ ] Cả nhóm: mỗi người chạy `docker compose up` trên máy mình, ít nhất một máy macOS và một máy Windows.
 

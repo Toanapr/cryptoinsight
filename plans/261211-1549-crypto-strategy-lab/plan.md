@@ -1,7 +1,7 @@
 ---
 title: "Crypto Strategy Lab – Kế hoạch tổng quát"
 description: "Xây nền tảng phân tích, kết hợp và đánh giá chiến lược giao dịch crypto cho đồ án Kiến trúc phần mềm."
-status: pending
+status: in-progress
 priority: P1
 effort: 20d
 branch: main
