@@ -9,7 +9,7 @@ dependencies: [0]
 
 # Phase 1: Từng lát cắt chạy riêng
 
-Thời gian: 14–18/12 (thứ Hai đến thứ Sáu). Bốn người làm song song, mỗi người khoảng 12–15 giờ công, tổng khoảng 55 giờ.
+Thời lượng: 5 ngày. Bốn người làm song song, mỗi người khoảng 12–15 giờ công, tổng khoảng 55 giờ.
 
 Tài liệu nền: [phase 0](phase-00-contracts-and-skeleton.md) (hợp đồng dữ liệu, interface, event, API, cấu trúc thư mục), [tổng quan kiến trúc](../../docs/architecture-overview.md), [phân công](team-ownership.md). Đề bài: module 1, 3, 4, 6, 7, 10 và mục 32, 37, 44.
 
@@ -30,10 +30,10 @@ Mỗi lát cắt chạy được độc lập trên dữ liệu thật theo đú
 
 | Người chờ | Người giao | Thứ được giao | Hạn |
 |---|---|---|---|
-| A, B, C, D | D | `backend/tests/conftest.py` có database test và Redis test; `backend/app/db.py` đã có từ phase 0 | Trưa 14/12 |
-| A, D | C | `RedisEventBus` và `AsyncRedisEventBus` trong `backend/app/events/redis_bus.py` | Tối 14/12 |
-| B, C | A | `CandleRepository.get_range(dataset)` và dữ liệu BTCUSDT khung `1h` từ 01/09 đến 01/12 đã nạp bằng backfill | Tối 15/12 |
-| C | B | `registry.build(spec)`, `registry.list_meta()`, `run_backtest(spec, candles)` bản tối giản | Tối 15/12 |
+| A, B, C, D | D | `backend/tests/conftest.py` có database test và Redis test; `backend/app/db.py` đã có từ phase 0 | Trưa ngày 1 |
+| A, D | C | `RedisEventBus` và `AsyncRedisEventBus` trong `backend/app/events/redis_bus.py` | Tối ngày 1 |
+| B, C | A | `CandleRepository.get_range(dataset)` và dữ liệu BTCUSDT khung `1h` từ 01/09 đến 01/12 đã nạp bằng backfill | Tối ngày 2 |
+| C | B | `registry.build(spec)`, `registry.list_meta()`, `run_backtest(spec, candles)` bản tối giản | Tối ngày 2 |
 | Cả nhóm | D | Thứ tự migration trên `main`: `candles`, `news_items`, `experiments` | Theo từng pull request |
 
 Quy tắc chờ: không ai đứng chờ. C dùng `stub_backtest` cho đến khi B giao; B viết test với nến dựng tay trong test cho đến khi A giao repository; A dùng log của ingest để kiểm tra cho đến khi gateway nghe được event.
@@ -79,17 +79,17 @@ File sửa: `backend/app/main.py` (lifespan khởi động ingest và gateway, g
 
 Các bước:
 
-- [ ] 14/12: viết migration và `models.py` cho `candles`; báo nhóm trước khi gộp migration.
-- [ ] 14/12: viết `BinanceProvider.fetch_candles`: gọi `/api/v3/klines`, lặp trang 1.000 nến cho đến hết khoảng của `DatasetRef`, chỉ trả nến đã đóng.
-- [ ] 15/12: viết `CandleRepository.upsert_many` bằng `INSERT ... ON CONFLICT` theo khóa chính, cập nhật giá trị khi trùng; viết `get_range` trả nến tăng dần theo `open_time`.
-- [ ] 15/12: viết `backfill.py`, nạp BTCUSDT `1h` từ 01/09/2026 đến 01/12/2026 và BTCUSDT `1m` cho 2 ngày gần nhất; báo B và C khi xong.
-- [ ] 15/12: viết `stream_candles` dùng `websockets` với stream `<symbol>@kline_<timeframe>`, trả từng `Candle` có `is_closed` lấy từ trường đóng nến của Binance.
-- [ ] 16/12: viết `ingest.py`: mỗi `Candle` nhận được phát `CandleUpdated`, nếu đã đóng thì phát thêm `CandleClosed` và ghi qua repository bằng `asyncio.to_thread`. Mọi ngoại lệ từ kết nối được bắt và ghi log mức error; ingest chờ 5 giây rồi kết nối lại, lặp cho đến khi được. Tiến trình `api` không bị ảnh hưởng. Nến bị lỡ trong lúc mất kết nối chưa được bù ở phase này.
-- [ ] 16/12: viết `gateway.py` subscribe hai event qua `AsyncRedisEventBus`; gateway không import gì từ `binance.py`.
-- [ ] 16/12: viết `GET /api/candles` nhận `symbol`, `timeframe`, `start_time`, `end_time`, `limit` (mặc định 500, tối đa 1.000), `exchange` mặc định `binance`; trả danh sách `Candle`.
-- [ ] 17/12: frontend: `ws-client.ts` giữ một kết nối `/ws`, gửi `subscribe` và gọi callback theo kênh; `candle-chart.tsx` nạp lịch sử từ `GET /api/candles` rồi cập nhật nến cuối từ kênh `candles:binance:BTCUSDT:1m`. Đổi mili giây sang giây chỉ ở frontend.
-- [ ] 17/12: sinh lại `schema.d.ts`; `npm run build` qua.
-- [ ] 18/12: viết ADR nháp cho quyết định "một kết nối Binance, gateway phát lại qua pub/sub" tại `docs/adr/`.
+- [ ] Viết migration và `models.py` cho `candles`; báo nhóm trước khi gộp migration.
+- [ ] Viết `BinanceProvider.fetch_candles`: gọi `/api/v3/klines`, lặp trang 1.000 nến cho đến hết khoảng của `DatasetRef`, chỉ trả nến đã đóng.
+- [ ] Viết `CandleRepository.upsert_many` bằng `INSERT ... ON CONFLICT` theo khóa chính, cập nhật giá trị khi trùng; viết `get_range` trả nến tăng dần theo `open_time`.
+- [ ] Viết `backfill.py`, nạp BTCUSDT `1h` từ 01/09/2026 đến 01/12/2026 và BTCUSDT `1m` cho 2 ngày gần nhất; báo B và C khi xong.
+- [ ] Viết `stream_candles` dùng `websockets` với stream `<symbol>@kline_<timeframe>`, trả từng `Candle` có `is_closed` lấy từ trường đóng nến của Binance.
+- [ ] Viết `ingest.py`: mỗi `Candle` nhận được phát `CandleUpdated`, nếu đã đóng thì phát thêm `CandleClosed` và ghi qua repository bằng `asyncio.to_thread`. Mọi ngoại lệ từ kết nối được bắt và ghi log mức error; ingest chờ 5 giây rồi kết nối lại, lặp cho đến khi được. Tiến trình `api` không bị ảnh hưởng. Nến bị lỡ trong lúc mất kết nối chưa được bù ở phase này.
+- [ ] Viết `gateway.py` subscribe hai event qua `AsyncRedisEventBus`; gateway không import gì từ `binance.py`.
+- [ ] Viết `GET /api/candles` nhận `symbol`, `timeframe`, `start_time`, `end_time`, `limit` (mặc định 500, tối đa 1.000), `exchange` mặc định `binance`; trả danh sách `Candle`.
+- [ ] Frontend: `ws-client.ts` giữ một kết nối `/ws`, gửi `subscribe` và gọi callback theo kênh; `candle-chart.tsx` nạp lịch sử từ `GET /api/candles` rồi cập nhật nến cuối từ kênh `candles:binance:BTCUSDT:1m`. Đổi mili giây sang giây chỉ ở frontend.
+- [ ] Sinh lại `schema.d.ts`; `npm run build` qua.
+- [ ] Viết ADR nháp cho quyết định "một kết nối Binance, gateway phát lại qua pub/sub" tại `docs/adr/`.
 
 Test phải viết:
 
@@ -118,13 +118,13 @@ File sửa: `backend/app/strategy/base.py` thêm `StrategyContext` (nến dạng
 
 Các bước:
 
-- [ ] 14/12: viết `StrategyContext`, `indicators.py`, `registry.py`.
-- [ ] 14/12: viết `ma_crossover.py` và `rsi.py`; `analyze` trả chuỗi `Signal` cùng độ dài và index với nến; `overlays` trả danh sách `Overlay`. Strategy không import database, Redis hay Binance.
-- [ ] 15/12: viết `run_backtest` theo luật: bỏ nến có `is_closed` sai; tín hiệu tính ở giá đóng của nến t được khớp ở giá mở của nến t+1; chỉ long, mỗi lúc một vị thế; `BUY` khi đang trống thì mở, `SELL` khi đang giữ thì đóng, các tín hiệu khác bỏ qua; vị thế còn mở ở cuối dữ liệu được đóng ở giá đóng của nến cuối; `pnl_pct` là tỉ lệ `exit_price / entry_price - 1`. Spec tổ hợp báo `NotImplementedError` (phase 2).
-- [ ] 15/12 tối: gộp registry và backtester vào `main`, báo C chữ ký hàm. Đây là mốc nút thắt của phase.
-- [ ] 16/12: viết `cli.py` nhận `--strategy`, `--params` (JSON), `--symbol`, `--timeframe`, `--start`, `--end` (ngày ISO, UTC), đọc nến qua `CandleRepository.get_range` của A, in bảng gồm thời điểm vào, giá vào, thời điểm ra, giá ra, `pnl_pct` và tổng số trade.
-- [ ] 17/12: chạy CLI với MA và RSI trên dữ liệu `1h` thật, đối chiếu tay 2 trade đầu với chart Binance.
-- [ ] 18/12: viết ADR nháp cho "strategy tự mô tả và đăng ký qua registry" tại `docs/adr/`.
+- [ ] Viết `StrategyContext`, `indicators.py`, `registry.py`.
+- [ ] Viết `ma_crossover.py` và `rsi.py`; `analyze` trả chuỗi `Signal` cùng độ dài và index với nến; `overlays` trả danh sách `Overlay`. Strategy không import database, Redis hay Binance.
+- [ ] Viết `run_backtest` theo luật: bỏ nến có `is_closed` sai; tín hiệu tính ở giá đóng của nến t được khớp ở giá mở của nến t+1; chỉ long, mỗi lúc một vị thế; `BUY` khi đang trống thì mở, `SELL` khi đang giữ thì đóng, các tín hiệu khác bỏ qua; vị thế còn mở ở cuối dữ liệu được đóng ở giá đóng của nến cuối; `pnl_pct` là tỉ lệ `exit_price / entry_price - 1`. Spec tổ hợp báo `NotImplementedError` (phase 2).
+- [ ] Gộp registry và backtester vào `main`, báo C chữ ký hàm. Đây là mốc nút thắt của phase.
+- [ ] Viết `cli.py` nhận `--strategy`, `--params` (JSON), `--symbol`, `--timeframe`, `--start`, `--end` (ngày ISO, UTC), đọc nến qua `CandleRepository.get_range` của A, in bảng gồm thời điểm vào, giá vào, thời điểm ra, giá ra, `pnl_pct` và tổng số trade.
+- [ ] Chạy CLI với MA và RSI trên dữ liệu `1h` thật, đối chiếu tay 2 trade đầu với chart Binance.
+- [ ] Viết ADR nháp cho "strategy tự mô tả và đăng ký qua registry" tại `docs/adr/`.
 
 Test phải viết:
 
@@ -171,14 +171,14 @@ File sửa: `backend/app/worker.py` (nạp registry strategy khi khởi động)
 
 Các bước:
 
-- [ ] 14/12: viết `redis_bus.py` và test; gộp trong ngày vì A và D cần.
-- [ ] 14/12: viết `make_job_id` và `RQJobQueue`: `enqueue` trả `job_id` cũ mà không đẩy job mới nếu experiment đã `completed` trong database hoặc job đang chờ hoặc đang chạy; experiment `failed` thì được đẩy lại; `status` trả `queued`, `started`, `finished`, `failed`, và trả `finished` khi RQ đã xóa job nhưng experiment `completed` còn trong database.
-- [ ] 15/12: viết migration, `models.py`, `experiment_store.py` cho `experiments`.
-- [ ] 15/12: viết `backtest_task.py` theo thứ tự: phát `BacktestStarted`; đọc nến qua `CandleRepository.get_range`; gọi hàm backtest (lúc này là `stub_backtest`); đo `duration_ms`; lưu `ExperimentResult` với `metrics` và `score` null; phát `BacktestCompleted` kèm `experiment_id` và số trade. Khi lỗi thì lưu dòng `failed` có `error`, phát `BacktestCompleted` kèm lỗi, rồi để RQ đánh dấu job lỗi.
-- [ ] 16/12: viết `POST /api/backtests` nhận `spec` và `dataset`, kiểm tra strategy có trong registry, tính `spec_hash`, gọi `enqueue`, trả 202 kèm `job_id` và `status`. Endpoint không chạy backtest trong tiến trình `api`.
-- [ ] 16/12 (sau khi B giao): thay `stub_backtest` bằng `run_backtest` của B trong `backtest_task.py`, xóa `stub_backtest.py`, xóa các test chỉ dùng cho stub, chạy lại toàn bộ test của `search/`.
-- [ ] 17/12: viết `RandomGenerator(metas, seed)`: `propose(n)` chọn ngẫu nhiên strategy trong `list_meta()`, lấy tham số ngẫu nhiên trong khoảng của schema, bỏ spec trùng `spec_hash` trong cùng generator, lấy lại khi `registry.build` báo tham số không hợp lệ (tối đa 10 lần mỗi spec); `feedback(results)` chỉ ghi nhận số kết quả. Generator không import gì từ `backtest/`.
-- [ ] 18/12: viết ADR nháp cho "queue và worker cho backtest, job id suy ra từ spec và dataset" tại `docs/adr/`.
+- [ ] Viết `redis_bus.py` và test; gộp trong ngày vì A và D cần.
+- [ ] Viết `make_job_id` và `RQJobQueue`: `enqueue` trả `job_id` cũ mà không đẩy job mới nếu experiment đã `completed` trong database hoặc job đang chờ hoặc đang chạy; experiment `failed` thì được đẩy lại; `status` trả `queued`, `started`, `finished`, `failed`, và trả `finished` khi RQ đã xóa job nhưng experiment `completed` còn trong database.
+- [ ] Viết migration, `models.py`, `experiment_store.py` cho `experiments`.
+- [ ] Viết `backtest_task.py` theo thứ tự: phát `BacktestStarted`; đọc nến qua `CandleRepository.get_range`; gọi hàm backtest (lúc này là `stub_backtest`); đo `duration_ms`; lưu `ExperimentResult` với `metrics` và `score` null; phát `BacktestCompleted` kèm `experiment_id` và số trade. Khi lỗi thì lưu dòng `failed` có `error`, phát `BacktestCompleted` kèm lỗi, rồi để RQ đánh dấu job lỗi.
+- [ ] Viết `POST /api/backtests` nhận `spec` và `dataset`, kiểm tra strategy có trong registry, tính `spec_hash`, gọi `enqueue`, trả 202 kèm `job_id` và `status`. Endpoint không chạy backtest trong tiến trình `api`.
+- [ ] Sau khi B giao: thay `stub_backtest` bằng `run_backtest` của B trong `backtest_task.py`, xóa `stub_backtest.py`, xóa các test chỉ dùng cho stub, chạy lại toàn bộ test của `search/`.
+- [ ] Viết `RandomGenerator(metas, seed)`: `propose(n)` chọn ngẫu nhiên strategy trong `list_meta()`, lấy tham số ngẫu nhiên trong khoảng của schema, bỏ spec trùng `spec_hash` trong cùng generator, lấy lại khi `registry.build` báo tham số không hợp lệ (tối đa 10 lần mỗi spec); `feedback(results)` chỉ ghi nhận số kết quả. Generator không import gì từ `backtest/`.
+- [ ] Viết ADR nháp cho "queue và worker cho backtest, job id suy ra từ spec và dataset" tại `docs/adr/`.
 
 Test phải viết:
 
@@ -221,16 +221,16 @@ File sửa: `backend/app/config.py` (`NEWS_RSS_FEEDS`, `NEWS_POLL_INTERVAL_SECON
 
 Các bước:
 
-- [ ] 14/12 sáng: viết `conftest.py`, sửa `env.py` để Alembic thấy metadata; gộp trước trưa và báo nhóm.
-- [ ] 14/12: viết migration `news_items`, `normalize.py`, `rss_provider.py` với ba feed CoinDesk, Cointelegraph, Bitcoin Magazine (feed của Decrypt không truy cập được khi thử ngày 11/12). Dùng lại cách chuẩn hóa URL và tính `id` của `tools/news-collector/collector.py` để tin trên Heroku và tin trong database chính có cùng `id`. Một feed lỗi chỉ ghi log và bỏ qua feed đó.
-- [ ] 15/12: viết `repository.py` dùng `INSERT ... ON CONFLICT (id) DO NOTHING`; viết `collector.py`: lấy tin, lưu, phát `NewsCollected` cho từng tin mới qua `RedisEventBus` (chưa có bên nhận cho đến phase 2).
-- [ ] 15/12: viết `scheduler.py`: vòng lặp gọi `collect_once` theo chu kỳ, ghi log số tin lấy được và số tin mới, mọi lỗi trong một lần chạy được bắt để vòng sau vẫn chạy. Đổi lệnh của service `sentiment` trong `docker-compose.yml` sang lệnh này.
-- [ ] 16/12: viết `GET /api/news` nhận `coin` (mặc định `BTC`), `limit` (mặc định 50, tối đa 200), `before` (mili giây); trả `NewsItem` mới nhất trước, chưa có sentiment.
-- [ ] 16/12: hạ tầng: thêm PostgreSQL và Redis vào CI; thêm bước báo lỗi khi `alembic heads` có hơn một head; cho `api` chạy `alembic upgrade head` trước khi khởi động Uvicorn; thêm `CODE_VERSION` và biến của A, D vào `.env.example`.
+- [ ] Viết `conftest.py`, sửa `env.py` để Alembic thấy metadata; gộp trước trưa và báo nhóm.
+- [ ] Viết migration `news_items`, `normalize.py`, `rss_provider.py` với ba feed CoinDesk, Cointelegraph, Bitcoin Magazine (feed của Decrypt không truy cập được khi thử). Dùng lại cách chuẩn hóa URL và tính `id` của `tools/news-collector/collector.py` để tin trên Heroku và tin trong database chính có cùng `id`. Một feed lỗi chỉ ghi log và bỏ qua feed đó.
+- [ ] Viết `repository.py` dùng `INSERT ... ON CONFLICT (id) DO NOTHING`; viết `collector.py`: lấy tin, lưu, phát `NewsCollected` cho từng tin mới qua `RedisEventBus` (chưa có bên nhận cho đến phase 2).
+- [ ] Viết `scheduler.py`: vòng lặp gọi `collect_once` theo chu kỳ, ghi log số tin lấy được và số tin mới, mọi lỗi trong một lần chạy được bắt để vòng sau vẫn chạy. Đổi lệnh của service `sentiment` trong `docker-compose.yml` sang lệnh này.
+- [ ] Viết `GET /api/news` nhận `coin` (mặc định `BTC`), `limit` (mặc định 50, tối đa 200), `before` (mili giây); trả `NewsItem` mới nhất trước, chưa có sentiment.
+- [ ] Hạ tầng: thêm PostgreSQL và Redis vào CI; thêm bước báo lỗi khi `alembic heads` có hơn một head; cho `api` chạy `alembic upgrade head` trước khi khởi động Uvicorn; thêm `CODE_VERSION` và biến của A, D vào `.env.example`.
 - [ ] Suốt phase: xử lý xung đột migration. Khi hai pull request cùng thêm migration, pull request gộp sau sửa `down_revision` trỏ vào head mới; D xem mọi pull request có thư mục `migrations/`.
-- [ ] Lịch sử tin được gom trên Heroku từ 11/12 bằng `tools/news-collector/` (một worker Eco và Heroku Postgres, bảng `news_items` cùng cấu trúc, lấy tin mỗi 15 phút). RSS chỉ trả các tin gần nhất, nên tin không được thu thập trong ngày nào thì mất hẳn ngày đó, trong khi phase 3 cần lịch sử tin để backtest SentimentStrategy.
-- [ ] 16/12: viết lệnh nạp tin từ Heroku về database trên máy (xuất bảng `news_items` bằng `pg_dump --data-only` qua `DATABASE_URL` của app rồi nạp vào PostgreSQL trong Docker; tin trùng `id` được bỏ qua) và ghi vào README. Chuỗi `DATABASE_URL` chứa mật khẩu, không commit.
-- [ ] 18/12: viết ADR nháp cho "news provider tách khỏi sentiment, loại trùng theo hash URL" tại `docs/adr/`.
+- [ ] Lịch sử tin được gom trên Heroku từ trước phase 0 bằng `tools/news-collector/` (một worker Eco và Heroku Postgres, bảng `news_items` cùng cấu trúc, lấy tin mỗi 15 phút). RSS chỉ trả các tin gần nhất, nên tin không được thu thập trong ngày nào thì mất hẳn ngày đó, trong khi phase 3 cần lịch sử tin để backtest SentimentStrategy.
+- [ ] Viết lệnh nạp tin từ Heroku về database trên máy (xuất bảng `news_items` bằng `pg_dump --data-only` qua `DATABASE_URL` của app rồi nạp vào PostgreSQL trong Docker; tin trùng `id` được bỏ qua) và ghi vào README. Chuỗi `DATABASE_URL` chứa mật khẩu, không commit.
+- [ ] Viết ADR nháp cho "news provider tách khỏi sentiment, loại trùng theo hash URL" tại `docs/adr/`.
 
 Test phải viết:
 
@@ -241,14 +241,14 @@ Test phải viết:
 
 Mốc cuối phase của D: `docker compose --profile sentiment up -d` chạy scheduler, log cho thấy ít nhất hai lần thu thập; số dòng `news_items` không tăng khi feed không có tin mới; `GET /api/news?coin=BTC` trả tin thật; tắt service `sentiment` thì chart và backtest vẫn chạy.
 
-### Buổi ghép thử giữa phase (16/12, khoảng 1,5 giờ)
+### Buổi ghép thử giữa phase (ngày 3, khoảng 1,5 giờ)
 
 - [ ] Gộp mọi nhánh vào `main`; `alembic heads` còn một head; `alembic upgrade head` chạy được trên database trống.
-- [ ] Xác nhận C đã thay stub bằng backtester thật, hoặc chốt giờ thay trong ngày 17/12.
+- [ ] Xác nhận C đã thay stub bằng backtester thật, hoặc chốt giờ thay trong ngày 4.
 - [ ] A cho thấy `CandleUpdated` đi qua `RedisEventBus` của C.
 - [ ] Mỗi người nêu chỗ mình thấy hợp đồng `contracts-v0` thiếu hoặc lệch; cả nhóm quyết định sửa hay không.
 
-### Buổi ghép cuối phase (18/12, khoảng 2 giờ)
+### Buổi ghép cuối phase (ngày 5, khoảng 2 giờ)
 
 - [ ] Chạy toàn bộ mục Verification trên một máy macOS và một máy Windows.
 - [ ] Nếu phase này có sửa `contracts/` thì gắn tag `contracts-v1`.
@@ -294,7 +294,7 @@ Phase đạt khi:
 
 | Rủi ro | Cách xử lý |
 |---|---|
-| B trễ backtester, C phải chờ | C làm với `stub_backtest` đúng hợp đồng; mốc tối 15/12 được nhắc lại trong buổi ghép 16/12; nếu trễ quá 17/12, C ghép cùng B |
+| B trễ backtester, C phải chờ | C làm với `stub_backtest` đúng hợp đồng; mốc tối ngày 2 được nhắc lại trong buổi ghép ngày 3; nếu trễ quá ngày 4, C ghép cùng B |
 | Bốn migration tạo nhiều head | D gộp phần sửa `migrations/env.py` trước; báo nhóm trước khi tạo migration; CI chặn khi có hơn một head |
 | Binance chặn hoặc giới hạn truy cập từ mạng của nhóm | Đặt `BINANCE_REST_URL`, `BINANCE_WS_URL` qua cấu hình để đổi sang endpoint dữ liệu công khai khác của Binance mà không sửa code |
 | Ghi database làm nghẽn vòng lặp sự kiện của `api` | Chỉ ghi nến đã đóng, ghi qua `asyncio.to_thread`; tính toán nặng chỉ chạy trong worker |

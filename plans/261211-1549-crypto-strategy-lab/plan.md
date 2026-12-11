@@ -1,7 +1,7 @@
 ---
 title: "Crypto Strategy Lab – Kế hoạch tổng quát"
 description: "Xây nền tảng phân tích, kết hợp và đánh giá chiến lược giao dịch crypto cho đồ án Kiến trúc phần mềm."
-status: pending
+status: in-progress
 priority: P1
 effort: 20d
 branch: main
@@ -47,15 +47,15 @@ Một nền tảng chạy được kịch bản demo của đề (mục 46): 4 c
 
 ## Các phase
 
-| Phase | Thời gian | Mục tiêu | Chi tiết |
+| Phase | Thời lượng | Mục tiêu | Chi tiết |
 |---|---|---|---|
-| 0 | 12–13/12 | Hợp đồng chung và khung repo | [phase-00](phase-00-contracts-and-skeleton.md) |
-| 1 | 14–18/12 | Từng lát cắt chạy riêng | [phase-01](phase-01-vertical-slices.md) |
-| 2 | 19–24/12 | Ghép thành MVP | [phase-02](phase-02-mvp-integration.md) |
-| 3 | 25–28/12 | Mở rộng và độ tin cậy | [phase-03](phase-03-extensions-and-reliability.md) |
-| 4 | 29–30/12 | Tài liệu và luyện vấn đáp | [phase-04](phase-04-docs-and-defense.md) |
+| 0 | 2 ngày | Hợp đồng chung và khung repo | [phase-00](phase-00-contracts-and-skeleton.md) |
+| 1 | 5 ngày | Từng lát cắt chạy riêng | [phase-01](phase-01-vertical-slices.md) |
+| 2 | 6 ngày | Ghép thành MVP | [phase-02](phase-02-mvp-integration.md) |
+| 3 | 4 ngày | Mở rộng và độ tin cậy | [phase-03](phase-03-extensions-and-reliability.md) |
+| 4 | 2 ngày | Tài liệu và luyện vấn đáp | [phase-04](phase-04-docs-and-defense.md) |
 
-Ngày 31/12 để dự phòng và nộp, không thêm tính năng.
+Sau phase 4 có một ngày dự phòng để nộp, không thêm tính năng.
 
 ## Phụ thuộc giữa các phase
 

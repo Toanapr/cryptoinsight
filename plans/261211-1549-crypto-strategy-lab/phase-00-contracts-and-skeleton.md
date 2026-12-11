@@ -1,7 +1,7 @@
 ---
 phase: 0
 title: "Hợp đồng chung và khung repo"
-status: pending
+status: in-progress
 priority: P1
 effort: "2d"
 dependencies: []
@@ -9,7 +9,7 @@ dependencies: []
 
 # Phase 0: Hợp đồng chung và khung repo
 
-Thời gian: 12–13/12. Cả nhóm làm cùng nhau, tổng khoảng 18 giờ công.
+Thời lượng: 2 ngày. Cả nhóm làm cùng nhau, tổng khoảng 18 giờ công.
 
 Tài liệu nền: [tổng quan kiến trúc](../../docs/architecture-overview.md), [phân công](team-ownership.md), [kế hoạch tổng quát](plan.md).
 
@@ -23,7 +23,7 @@ Chốt mọi thứ mà bốn lát cắt cùng dùng và dựng một repo chạy
 - Bảng trong database: mỗi người tự thêm migration cho phần mình ở phase 1.
 - Giao diện thật: frontend chỉ có khung và một trang kiểm tra kết nối.
 
-## Việc cần chuẩn bị trước ngày 12/12
+## Việc cần chuẩn bị trước khi bắt đầu
 
 - Mỗi người cài Git, Docker Desktop, Node bản LTS và `uv`.
 - Máy Windows bật WSL2 và clone repo vào trong WSL, không đặt ở ổ `C:\`.
@@ -42,12 +42,13 @@ Mỗi dòng đã có đề xuất sẵn; buổi họp chỉ cần đồng ý ho�
 | Giá và khối lượng | Kiểu `float` |
 | Lãi lỗ của một trade | `pnl_pct` là tỉ lệ, ví dụ 0,05 nghĩa là 5% |
 | Tên trường JSON | `snake_case` ở cả backend lẫn API; kiểu TypeScript của frontend sinh tự động từ OpenAPI |
-| Định danh strategy | `spec_hash` là SHA-256 của JSON đã sắp xếp khóa của `StrategySpec` |
+| Định danh strategy | `spec_hash` là SHA-256 của JSON đã sắp xếp khóa của `StrategySpec`. Hàm hash không tự điền tham số mặc định: bên tạo spec (API, generator) điền đủ tham số trước khi hash; `20` và `20.0` cho cùng hash |
 | Định danh dữ liệu | `DatasetRef` gồm sàn, cặp tiền, khung thời gian, thời điểm bắt đầu và kết thúc |
 | Version code | Mỗi kết quả experiment lưu mã commit git của bản code đã chạy |
 | Quy trình git | Nhánh `feat/<module>-<mô-tả>`, gộp vào `main` qua pull request có một người xem, commit theo conventional commits |
 | Migration | Trước khi tạo migration mới phải báo nhóm và cập nhật `main`, vì chuỗi migration là tuyến tính |
 | Cổng | `api` 8000, frontend 5173, PostgreSQL 5432, Redis 6379 |
+| Database | User mặc định `postgres`, database `cryptoinsight`; đổi được qua `.env` |
 
 Trường `exchange` có mặt trong `Candle` và `DatasetRef` ngay từ đầu, dù hiện chỉ có Binance. Nhờ vậy thêm sàn thứ hai sau này không phải đổi hợp đồng.
 
@@ -82,7 +83,7 @@ Khai báo bằng `Protocol`, chỉ có chữ ký hàm, chưa có phần cài đ�
 | Interface | Hàm | Người sở hữu |
 |---|---|---|
 | `MarketDataProvider` | `fetch_candles(dataset)`, `stream_candles(symbol, timeframe)` | A |
-| `Strategy` | `meta()`, `analyze(context)` nhận `StrategyContext` và trả về chuỗi `Signal` cùng độ dài và thứ tự với nến, `overlays(context)` | B |
+| `Strategy` | `meta()`, `analyze(context)` nhận `StrategyContext` và trả về `pandas.Series` các `Signal` có cùng index `open_time` (cùng độ dài và thứ tự) với bảng nến, `overlays(context)` | B |
 | `Combiner` | `combine(signals)` | B |
 | `StrategyGenerator` | `propose(n)` trả về danh sách `StrategySpec`, `feedback(results)` | C |
 | `JobQueue` | `enqueue(job)`, `status(job_id)` | C |
@@ -113,7 +114,7 @@ Bản nháp để frontend và backend cùng dựa vào. Phase 0 chỉ cài `GET
 
 | Endpoint | Mục đích | Người sở hữu |
 |---|---|---|
-| `GET /api/health` | Trạng thái PostgreSQL, Redis, số worker đang chạy | D |
+| `GET /api/health` | Trạng thái PostgreSQL, Redis, số worker đang chạy. Luôn trả HTTP 200; `status` là `ok` khi cả hai kết nối được và có ít nhất một worker, ngược lại là `degraded` | D |
 | `GET /api/candles` | Nến lịch sử theo cặp tiền, khung thời gian, khoảng thời gian | A |
 | `GET /api/strategies` | Danh sách `StrategyMeta` từ registry | B |
 | `POST /api/backtests` | Đẩy một backtest cho một spec và dataset vào queue | C |
@@ -151,7 +152,7 @@ So với cấu trúc thư mục dự kiến trong tài liệu kiến trúc, bả
 
 ## Tasks & Steps
 
-### Ngày 1 (12/12)
+### Ngày 1
 
 Buổi họp đầu, cả nhóm, khoảng 2 giờ:
 
@@ -161,25 +162,25 @@ Buổi họp đầu, cả nhóm, khoảng 2 giờ:
 
 Sau buổi họp, mỗi người một nhánh:
 
-- [ ] D: tạo `docker-compose.yml` với năm service `postgres`, `redis`, `api`, `worker`, `sentiment`. Service `sentiment` đặt trong profile riêng để mặc định không khởi động.
-- [ ] D: tạo `backend/pyproject.toml` với `uv`, cố định version Python, nhóm dependency riêng cho sentiment; tạo `backend/Dockerfile` và `.env.example`.
-- [ ] D: viết `backend/app/db.py` (engine SQLAlchemy đồng bộ, session, `Base`) và cấu hình Alembic kết nối PostgreSQL, chưa có migration nào.
-- [ ] B: viết các kiểu trong `contracts/` (trừ `events.py`) và hàm tính `spec_hash`.
-- [ ] B: khai báo `Strategy` và `Combiner` trong `strategy/base.py`.
-- [ ] C: viết `contracts/events.py`; khai báo `EventBus`, `JobQueue`, `StrategyGenerator`.
-- [ ] C: viết `worker.py` khởi động một RQ worker nghe hàng đợi `backtest`.
-- [ ] A: dựng `frontend/` bằng Vite; cấu hình proxy `/api` và `/ws` sang cổng 8000; khung giao diện có thanh điều hướng với bốn mục Chart, Search, Leaderboard, News.
-- [ ] A: khai báo `MarketDataProvider`.
+- [x] D: tạo `docker-compose.yml` với năm service `postgres`, `redis`, `api`, `worker`, `sentiment`. Service `sentiment` đặt trong profile riêng để mặc định không khởi động.
+- [x] D: tạo `backend/pyproject.toml` với `uv`, cố định version Python, nhóm dependency riêng cho sentiment; tạo `backend/Dockerfile` và `.env.example`.
+- [x] D: viết `backend/app/db.py` (engine SQLAlchemy đồng bộ, session, `Base`) và cấu hình Alembic kết nối PostgreSQL, chưa có migration nào.
+- [x] B: viết các kiểu trong `contracts/` (trừ `events.py`) và hàm tính `spec_hash`.
+- [x] B: khai báo `Strategy` và `Combiner` trong `strategy/base.py`.
+- [x] C: viết `contracts/events.py`; khai báo `EventBus`, `JobQueue`, `StrategyGenerator`.
+- [x] C: viết `worker.py` khởi động một RQ worker nghe hàng đợi `backtest`.
+- [x] A: dựng `frontend/` bằng Vite; cấu hình proxy `/api` và `/ws` sang cổng 8000; khung giao diện có thanh điều hướng với bốn mục Chart, Search, Leaderboard, News.
+- [x] A: khai báo `MarketDataProvider`.
 
-### Ngày 2 (13/12)
+### Ngày 2
 
-- [ ] D: viết `GET /api/health` kiểm tra PostgreSQL, Redis và đếm số RQ worker đang chạy; viết `test_health.py`.
-- [ ] D: viết `backend/sentiment.Dockerfile` cài `torch` bản CPU và lưu model vào volume; build thử một lần.
-- [ ] D: viết `.github/workflows/ci.yml` chạy `ruff`, `pyright`, `pytest` và build frontend.
-- [ ] D: viết `README.md` với các bước cài đặt và chạy; khai báo `NewsProvider`, `SentimentAnalyzer`.
-- [ ] C: viết `/ws` nhận `subscribe` và `unsubscribe`, trả lời xác nhận; viết hàm `broadcast(channel, message)` để các module phát dữ liệu xuống đúng kênh. Chưa có module nào phát dữ liệu ở phase này.
-- [ ] B: viết `test_contracts.py`: mỗi kiểu chuyển sang JSON rồi đọc lại phải giữ nguyên; hai spec giống nhau nhưng khác thứ tự khóa phải cho cùng `spec_hash`; hai spec khác tham số phải cho `spec_hash` khác nhau.
-- [ ] A: sinh `schema.d.ts` từ OpenAPI; trang kiểm tra hiển thị kết quả `GET /api/health` và trạng thái kết nối `/ws`.
+- [x] D: viết `GET /api/health` kiểm tra PostgreSQL, Redis và đếm số RQ worker đang chạy; viết `test_health.py`.
+- [x] D: viết `backend/sentiment.Dockerfile` cài `torch` bản CPU và lưu model vào volume; build thử một lần.
+- [x] D: viết `.github/workflows/ci.yml` chạy `ruff`, `pyright`, `pytest` và build frontend.
+- [x] D: viết `README.md` với các bước cài đặt và chạy; khai báo `NewsProvider`, `SentimentAnalyzer`.
+- [x] C: viết `/ws` nhận `subscribe` và `unsubscribe`, trả lời xác nhận; viết hàm `broadcast(channel, message_type, data)` để các module phát dữ liệu xuống đúng kênh; `message_type` là trường `type` của message. Chưa có module nào phát dữ liệu ở phase này.
+- [x] B: viết `test_contracts.py`: mỗi kiểu chuyển sang JSON rồi đọc lại phải giữ nguyên; hai spec giống nhau nhưng khác thứ tự khóa phải cho cùng `spec_hash`; hai spec khác tham số phải cho `spec_hash` khác nhau.
+- [x] A: sinh `schema.d.ts` từ OpenAPI; trang kiểm tra hiển thị kết quả `GET /api/health` và trạng thái kết nối `/ws`.
 - [ ] Cả nhóm: xem và gộp các pull request vào `main`.
 - [ ] Cả nhóm: mỗi người chạy `docker compose up` trên máy mình, ít nhất một máy macOS và một máy Windows.
 
@@ -217,7 +218,7 @@ Phase đạt khi:
 | Rủi ro | Cách xử lý |
 |---|---|
 | Bàn hợp đồng quá lâu, ăn vào thời gian phase 1 | Giới hạn buổi họp 2 giờ; chỗ nào chưa chắc thì chốt theo đề xuất và ghi lại để xem lại cuối phase 1 |
-| Docker trên Windows chậm hoặc không tự nạp lại code | Clone repo trong WSL; kiểm tra ngay ngày 12/12, không để đến ngày 13 |
+| Docker trên Windows chậm hoặc không tự nạp lại code | Clone repo trong WSL; kiểm tra ngay ngày 1, không để đến ngày 2 |
 | Image sentiment nặng, build lâu | Chỉ D build ở phase này; ba người còn lại không khởi động service `sentiment` |
 | Hợp đồng thiếu trường, đến phase 1 mới phát hiện | Chấp nhận sửa trong phase 1 theo quy trình báo nhóm; tag `contracts-v0` là mốc để so sánh |
 | Bốn người cùng sửa `pyproject.toml` gây xung đột | D tạo file này trước và gộp sớm trong ngày 1; người khác thêm dependency qua pull request nhỏ |

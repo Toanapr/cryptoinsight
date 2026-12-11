@@ -1,0 +1,77 @@
+# Start everything:          docker compose up -d --build
+# Scale backtest workers:    docker compose up -d --scale worker=3
+# Include the sentiment ML:  docker compose --profile sentiment up -d --build
+#
+# Every ${VAR:-default} can be overridden in a .env file next to this one (see .env.example).
+
+x-backend-environment: &backend-environment
+  DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-lab}@postgres:5432/${POSTGRES_DB:-cryptoinsight}
+  REDIS_URL: redis://redis:6379/0
+
+x-backend-depends-on: &backend-depends-on
+  postgres:
+    condition: service_healthy
+  redis:
+    condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lab}
+      POSTGRES_DB: ${POSTGRES_DB:-cryptoinsight}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./backend
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    environment: *backend-environment
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    depends_on: *backend-depends-on
+
+  # No container_name and no host port, so `--scale worker=N` works.
+  worker:
+    build: ./backend
+    command: ["python", "-m", "app.worker"]
+    environment: *backend-environment
+    volumes:
+      - ./backend:/app
+    depends_on: *backend-depends-on
+
+  # Heavy ML image; starts only with `--profile sentiment`.
+  sentiment:
+    profiles: ["sentiment"]
+    build:
+      context: ./backend
+      dockerfile: sentiment.Dockerfile
+    environment: *backend-environment
+    volumes:
+      - ./backend:/app
+      - sentiment-models:/models
+    depends_on: *backend-depends-on
+
+volumes:
+  postgres-data:
+  sentiment-models:

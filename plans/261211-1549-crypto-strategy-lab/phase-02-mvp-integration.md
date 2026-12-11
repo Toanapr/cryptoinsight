@@ -9,9 +9,9 @@ dependencies: [1]
 
 # Phase 2: Ghép thành MVP
 
-Bản nháp: rà lại vào buổi ghép cuối phase 1 (18/12) theo những gì phase 1 thực sự làm ra.
+Bản nháp: rà lại vào buổi ghép cuối phase 1 theo những gì phase 1 thực sự làm ra.
 
-Thời gian: 19–24/12 (thứ Bảy đến thứ Năm, gồm cả cuối tuần). Bốn người làm song song, mỗi người khoảng 13–17 giờ công, trong đó khoảng 4 giờ là các buổi họp chung; tổng khoảng 60 giờ. Phase kết thúc bằng buổi demo nội bộ bắt buộc chiều 24/12.
+Thời lượng: 6 ngày. Bốn người làm song song, mỗi người khoảng 13–17 giờ công, trong đó khoảng 4 giờ là các buổi họp chung; tổng khoảng 60 giờ. Phase kết thúc bằng buổi demo nội bộ bắt buộc chiều ngày 6.
 
 Tài liệu nền: [phase 0](phase-00-contracts-and-skeleton.md) (hợp đồng dữ liệu, interface, event, API), [phase 1](phase-01-vertical-slices.md) (file, bảng, hàm đã có), [tổng quan kiến trúc](../../docs/architecture-overview.md), [phân công](team-ownership.md). Đề bài: mục 5, 9, 10, 13, 14, 19–26, 29, 33, 35, 36, 37 và kịch bản demo mục 46.
 
@@ -34,14 +34,14 @@ Nối bốn lát cắt thành một hệ thống đạt đủ mức MVP ở mụ
 
 | Người chờ | Người giao | Thứ được giao | Hạn |
 |---|---|---|---|
-| Cả nhóm | B | Đối chiếu `contracts/` với mục "Thay đổi hợp đồng đã đưa vào phase 0" bên dưới; chỗ nào phase 0 và 1 làm khác thì sửa và báo nhóm | Trưa 19/12 |
-| Cả nhóm | D | Bảng `experiments` trên mọi máy phát triển đã được xóa dữ liệu; thứ tự migration `create_trades`, `create_search_runs`, `create_news_sentiments` | Trưa 19/12 |
-| C | B | `evaluate(trades)` trong `backend/app/backtest/evaluator.py` và `TradeStore` cho bảng `trades` | Tối 19/12 |
-| C | B | `registry.build` dựng được spec tổ hợp; `combiners.list_combiner_types()` để generator sinh composite | Trưa 21/12 |
-| A | B | `GET /api/experiments/{id}`, `/trades`, `/overlays` trả dữ liệu thật | Trưa 22/12 |
-| A, B | C | `GET /api/leaderboard` và `POST /api/search-runs`; quy ước bấm một dòng leaderboard mở `/experiments/{id}` | Tối 21/12 |
-| C | B | Component `strategy-selector.tsx` để gắn vào trang search | Tối 22/12 |
-| C | A | `MARKET_STREAMS` đủ sáu khung thời gian, backfill `1h` 01/09–01/12 vẫn còn nguyên | Tối 20/12 |
+| Cả nhóm | B | Đối chiếu `contracts/` với mục "Thay đổi hợp đồng đã đưa vào phase 0" bên dưới; chỗ nào phase 0 và 1 làm khác thì sửa và báo nhóm | Trưa ngày 1 |
+| Cả nhóm | D | Bảng `experiments` trên mọi máy phát triển đã được xóa dữ liệu; thứ tự migration `create_trades`, `create_search_runs`, `create_news_sentiments` | Trưa ngày 1 |
+| C | B | `evaluate(trades)` trong `backend/app/backtest/evaluator.py` và `TradeStore` cho bảng `trades` | Tối ngày 1 |
+| C | B | `registry.build` dựng được spec tổ hợp; `combiners.list_combiner_types()` để generator sinh composite | Trưa ngày 3 |
+| A | B | `GET /api/experiments/{id}`, `/trades`, `/overlays` trả dữ liệu thật | Trưa ngày 4 |
+| A, B | C | `GET /api/leaderboard` và `POST /api/search-runs`; quy ước bấm một dòng leaderboard mở `/experiments/{id}` | Tối ngày 3 |
+| C | B | Component `strategy-selector.tsx` để gắn vào trang search | Tối ngày 4 |
+| C | A | `MARKET_STREAMS` đủ sáu khung thời gian, backfill `1h` 01/09–01/12 vẫn còn nguyên | Tối ngày 2 |
 
 Quy tắc chờ giữ như phase 1: không ai đứng chờ. C viết test ranking với `Metrics` dựng tay cho đến khi B giao evaluator. A phát triển phần vẽ overlay với JSON xuất từ `registry.build(spec).overlays(context)` chạy thật trong container (một lệnh Python một dòng, không commit file) cho đến khi B giao endpoint. C dựng trang search với danh sách checkbox tạm từ `GET /api/strategies` cho đến khi nhận component của B.
 
@@ -66,11 +66,11 @@ Danh sách file riêng của từng người nằm trong phần của người �
 
 ## Tasks & Steps
 
-### Buổi khởi động (19/12 sáng, cả nhóm, khoảng 45 phút)
+### Buổi khởi động (sáng ngày 1, cả nhóm, khoảng 45 phút)
 
 - [ ] B đối chiếu `contracts/` với mục "Thay đổi hợp đồng đã đưa vào phase 0"; nếu có sửa thì sinh lại `frontend/src/api/schema.d.ts` và báo nhóm.
 - [ ] Mỗi người xóa dữ liệu experiment cũ trên máy mình bằng lệnh `docker compose exec postgres psql -U postgres -d cryptoinsight -c "truncate experiments cascade"`. Lệnh này chỉ chạy một lần trong buổi khởi động, khi bảng mới chỉ có dữ liệu thử của phase 1; không chạy lại sau đó vì nó xóa cả kết quả search. Experiment phase 1 có `metrics` null và trùng `job_id` với experiment sẽ chạy lại, nên nếu giữ thì chúng bị bỏ qua mãi.
-- [ ] Chốt thứ tự migration và máy demo (máy đã chạy scheduler tin từ 16/12).
+- [ ] Chốt thứ tự migration và máy demo (máy đã chạy scheduler tin từ giữa phase 1).
 
 ### Vai A: Market Data và Chart
 
@@ -91,16 +91,16 @@ File sửa: `backend/app/config.py` (mặc định `MARKET_STREAMS` là `BTCUSDT
 
 Các bước:
 
-- [ ] 19/12: sửa `ws-client.ts`: `subscribe(channel, callback)` trả hàm hủy; client đếm số callback theo kênh, chỉ gửi `subscribe` khi kênh có callback đầu tiên và chỉ gửi `unsubscribe` khi callback cuối cùng bị hủy. Khi kết nối `/ws` mở lại, client gửi lại `subscribe` cho mọi kênh đang có callback.
-- [ ] 19/12: tách `candle-chart.tsx` thành component nhận `symbol` và `timeframe`; khi timeframe đổi, component hủy kênh cũ, hủy request lịch sử đang chờ bằng `AbortController`, nạp lại 500 nến gần nhất (tính `start_time` bằng thời điểm hiện tại trừ 500 lần độ dài khung) rồi subscribe kênh mới. Ba chart còn lại không bị render lại.
-- [ ] 20/12: sửa `ingest.py` chạy một tác vụ `stream_candles` cho mỗi mục của `MARKET_STREAMS`; một luồng lỗi chỉ ghi log và tự kết nối lại, không dừng luồng khác. Gateway giữ nguyên vì đã định tuyến theo `candles:{exchange}:{symbol}:{timeframe}`.
-- [ ] 20/12: viết `chart-grid.tsx`, `timeframe-selector.tsx`; trang Chart hiển thị lưới bốn chart.
-- [ ] 20/12: chạy `backfill.py` cho `1m`, `5m`, `15m`, `1h`, `4h`, `1d` đủ 500 nến gần nhất trên máy demo; báo C khi xong.
-- [ ] 21/12: viết `overlay-layer.ts`: `line` thành một line series; `band` thành ba line series `upper`, `value`, `lower` cùng màu, đường giữa nét đứt; `zone` thành hai line series `upper`, `lower` nét mảnh, màu theo nhãn; `marker` thành marker trên series nến, `BUY` mũi tên lên màu xanh, `SELL` mũi tên xuống màu đỏ. `pane` `separate` vẽ ở pane thứ hai của `lightweight-charts`; nếu bản đã cài chưa có pane thì dùng price scale riêng đặt ở phần dưới. Màu lấy theo thứ tự overlay, không theo tên strategy, để strategy mới không phải sửa frontend.
-- [ ] 21/12: sửa `candles.ts` thêm hàm nạp một khoảng dài bằng cách gọi `GET /api/candles` nhiều trang 1.000 nến cho đến `end_time` (dataset `1h` 01/09–01/12 có khoảng 2.184 nến).
-- [ ] 22/12: viết `trade-markers.ts`, `experiment-chart.tsx`, `experiment-page.tsx` dùng ba endpoint của B; trang hiện spec, `spec_hash`, `code_version` và dataset để truy vết.
-- [ ] 22–23/12: viết `leaderboard-table.tsx`, `leaderboard-page.tsx` trên `GET /api/leaderboard` của C. Khi nhận `LeaderboardUpdated` và đang sắp xếp theo `score` thì thay bảng bằng dữ liệu event; đang sắp xếp theo tiêu chí khác thì gọi lại `GET /api/leaderboard`. Giao component cho C gắn vào trang search.
-- [ ] 23/12: ghép bấm một dòng leaderboard mở trang experiment; kiểm tra bằng experiment thật của composite có Bollinger và Support/Resistance.
+- [ ] Sửa `ws-client.ts`: `subscribe(channel, callback)` trả hàm hủy; client đếm số callback theo kênh, chỉ gửi `subscribe` khi kênh có callback đầu tiên và chỉ gửi `unsubscribe` khi callback cuối cùng bị hủy. Khi kết nối `/ws` mở lại, client gửi lại `subscribe` cho mọi kênh đang có callback.
+- [ ] Tách `candle-chart.tsx` thành component nhận `symbol` và `timeframe`; khi timeframe đổi, component hủy kênh cũ, hủy request lịch sử đang chờ bằng `AbortController`, nạp lại 500 nến gần nhất (tính `start_time` bằng thời điểm hiện tại trừ 500 lần độ dài khung) rồi subscribe kênh mới. Ba chart còn lại không bị render lại.
+- [ ] Sửa `ingest.py` chạy một tác vụ `stream_candles` cho mỗi mục của `MARKET_STREAMS`; một luồng lỗi chỉ ghi log và tự kết nối lại, không dừng luồng khác. Gateway giữ nguyên vì đã định tuyến theo `candles:{exchange}:{symbol}:{timeframe}`.
+- [ ] Viết `chart-grid.tsx`, `timeframe-selector.tsx`; trang Chart hiển thị lưới bốn chart.
+- [ ] Chạy `backfill.py` cho `1m`, `5m`, `15m`, `1h`, `4h`, `1d` đủ 500 nến gần nhất trên máy demo; báo C khi xong.
+- [ ] Viết `overlay-layer.ts`: `line` thành một line series; `band` thành ba line series `upper`, `value`, `lower` cùng màu, đường giữa nét đứt; `zone` thành hai line series `upper`, `lower` nét mảnh, màu theo nhãn; `marker` thành marker trên series nến, `BUY` mũi tên lên màu xanh, `SELL` mũi tên xuống màu đỏ. `pane` `separate` vẽ ở pane thứ hai của `lightweight-charts`; nếu bản đã cài chưa có pane thì dùng price scale riêng đặt ở phần dưới. Màu lấy theo thứ tự overlay, không theo tên strategy, để strategy mới không phải sửa frontend.
+- [ ] Sửa `candles.ts` thêm hàm nạp một khoảng dài bằng cách gọi `GET /api/candles` nhiều trang 1.000 nến cho đến `end_time` (dataset `1h` 01/09–01/12 có khoảng 2.184 nến).
+- [ ] Viết `trade-markers.ts`, `experiment-chart.tsx`, `experiment-page.tsx` dùng ba endpoint của B; trang hiện spec, `spec_hash`, `code_version` và dataset để truy vết.
+- [ ] Viết `leaderboard-table.tsx`, `leaderboard-page.tsx` trên `GET /api/leaderboard` của C. Khi nhận `LeaderboardUpdated` và đang sắp xếp theo `score` thì thay bảng bằng dữ liệu event; đang sắp xếp theo tiêu chí khác thì gọi lại `GET /api/leaderboard`. Giao component cho C gắn vào trang search.
+- [ ] Ghép bấm một dòng leaderboard mở trang experiment; kiểm tra bằng experiment thật của composite có Bollinger và Support/Resistance.
 
 Test phải viết:
 
@@ -141,14 +141,14 @@ File sửa: `backend/app/strategy/registry.py` (`build` dựng đệ quy nút c�
 
 Các bước:
 
-- [ ] 19/12: viết `evaluator.py` và test; viết migration, `models.py`, `trade_store.py`; báo C chữ ký hàm trước tối 19/12. Đây là mốc nút thắt của phase.
-- [ ] 20/12: viết Bollinger, Support/Resistance và chỉ báo trong `indicators.py`; xác nhận thêm hai strategy này chỉ cần hai file mới và hai dòng trong `strategies/__init__.py`, không sửa `registry.py`, `backtester.py` hay frontend.
-- [ ] 20–21/12: viết `combiners.py`, `composite.py`, sửa `registry.build` và `backtester.py`; gộp trước trưa 21/12 và báo C.
-- [ ] 21/12: viết `spec_label.py`, `overlay_builder.py`, `GET /api/strategies`.
-- [ ] 22/12: viết `GET /api/experiments/{id}`, `/trades`, `/overlays`; sinh lại `schema.d.ts`; báo A.
-- [ ] 22/12: viết `strategy-selector.tsx` và giao C.
-- [ ] 23/12: viết `trade-table.tsx`, `metrics-panel.tsx`; đối chiếu tay hai trade đầu và Return của một experiment với CLI phase 1.
-- [ ] 23/12: viết ADR nháp "composite strategy và combiner thay được" tại `docs/adr/`.
+- [ ] Viết `evaluator.py` và test; viết migration, `models.py`, `trade_store.py`; báo C chữ ký hàm trước tối ngày 1. Đây là mốc nút thắt của phase.
+- [ ] Viết Bollinger, Support/Resistance và chỉ báo trong `indicators.py`; xác nhận thêm hai strategy này chỉ cần hai file mới và hai dòng trong `strategies/__init__.py`, không sửa `registry.py`, `backtester.py` hay frontend.
+- [ ] Viết `combiners.py`, `composite.py`, sửa `registry.build` và `backtester.py`; gộp trước trưa ngày 3 và báo C.
+- [ ] Viết `spec_label.py`, `overlay_builder.py`, `GET /api/strategies`.
+- [ ] Viết `GET /api/experiments/{id}`, `/trades`, `/overlays`; sinh lại `schema.d.ts`; báo A.
+- [ ] Viết `strategy-selector.tsx` và giao C.
+- [ ] Viết `trade-table.tsx`, `metrics-panel.tsx`; đối chiếu tay hai trade đầu và Return của một experiment với CLI phase 1.
+- [ ] Viết ADR nháp "composite strategy và combiner thay được" tại `docs/adr/`.
 
 Test phải viết:
 
@@ -209,14 +209,14 @@ File sửa: `backend/app/search/backtest_task.py` (gọi `evaluate`, ghi trades 
 
 Các bước:
 
-- [ ] 19/12: viết migration và store cho `search_runs`; viết `stop_conditions.py`, `scoring.py` và test.
-- [ ] 19/12 tối (sau khi B giao): sửa `backtest_task.py`, `experiment_store.py`; cập nhật `test_backtest_task.py`.
-- [ ] 20/12: viết `search_loop.py`. Khi `enqueue` trả job đã `completed` từ trước (trùng spec ở run khác), loop đọc metrics từ `experiment_store` và tính ngay là một candidate đã thử. Pause và stop không hủy job đã vào hàng đợi; tối đa `SEARCH_MAX_IN_FLIGHT` job này vẫn chạy xong và được đếm. `feedback` nhận kết quả có điểm từ `compute_score`.
-- [ ] 21/12: viết `search_manager.py`, `ranking.py`, `leaderboard.py`, `realtime.py`; sửa `random_generator.py` sau khi B gộp composite.
-- [ ] 21/12: viết hai router search và leaderboard; báo A và B địa chỉ endpoint.
-- [ ] 22/12: viết `search-panel.tsx`, `search-page.tsx`; gắn `strategy-selector.tsx` của B khi nhận.
-- [ ] 23/12: gắn bảng leaderboard của A vào `search-page.tsx`.
-- [ ] 23/12: viết ADR nháp "search loop là máy trạng thái, leaderboard tính từ bảng experiments" tại `docs/adr/`.
+- [ ] Viết migration và store cho `search_runs`; viết `stop_conditions.py`, `scoring.py` và test.
+- [ ] Sau khi B giao: sửa `backtest_task.py`, `experiment_store.py`; cập nhật `test_backtest_task.py`.
+- [ ] Viết `search_loop.py`. Khi `enqueue` trả job đã `completed` từ trước (trùng spec ở run khác), loop đọc metrics từ `experiment_store` và tính ngay là một candidate đã thử. Pause và stop không hủy job đã vào hàng đợi; tối đa `SEARCH_MAX_IN_FLIGHT` job này vẫn chạy xong và được đếm. `feedback` nhận kết quả có điểm từ `compute_score`.
+- [ ] Viết `search_manager.py`, `ranking.py`, `leaderboard.py`, `realtime.py`; sửa `random_generator.py` sau khi B gộp composite.
+- [ ] Viết hai router search và leaderboard; báo A và B địa chỉ endpoint.
+- [ ] Viết `search-panel.tsx`, `search-page.tsx`; gắn `strategy-selector.tsx` của B khi nhận.
+- [ ] Gắn bảng leaderboard của A vào `search-page.tsx`.
+- [ ] Viết ADR nháp "search loop là máy trạng thái, leaderboard tính từ bảng experiments" tại `docs/adr/`.
 
 Test phải viết:
 
@@ -256,12 +256,12 @@ File sửa: `backend/app/api/news.py` (mỗi tin kèm `sentiment` hoặc null; t
 
 Các bước:
 
-- [ ] 19/12 sáng: hướng dẫn cả nhóm xóa dữ liệu `experiments`; ghi bước này vào README; gộp migration `create_news_sentiments` sau `create_trades` và `create_search_runs`.
-- [ ] 19/12: viết `sentiment_repository.py`, `finbert_analyzer.py`; chạy thử trong container `sentiment` trên ba tiêu đề thật.
-- [ ] 20/12: viết `sentiment_worker.py`; tách service `news` và `sentiment` trong `docker-compose.yml`; xác nhận tắt `sentiment` thì `news` vẫn thu thập.
-- [ ] 21/12: sửa `api/news.py`, viết `realtime.py`; sinh lại `schema.d.ts`.
-- [ ] 22/12: viết trang news; nạp danh sách tin và tóm tắt khi mở trang, cập nhật khi có message trên `news:BTC`.
-- [ ] 23/12: viết README bản đầu: yêu cầu cài đặt, chạy bằng `docker compose`, bật profile `sentiment`, lệnh backfill, xóa `experiments` khi nâng cấp từ phase 1, tóm tắt kiến trúc (ba loại tiến trình, các event chính, công thức điểm), các bước demo 1 đến 8.
+- [ ] Hướng dẫn cả nhóm xóa dữ liệu `experiments`; ghi bước này vào README; gộp migration `create_news_sentiments` sau `create_trades` và `create_search_runs`.
+- [ ] Viết `sentiment_repository.py`, `finbert_analyzer.py`; chạy thử trong container `sentiment` trên ba tiêu đề thật.
+- [ ] Viết `sentiment_worker.py`; tách service `news` và `sentiment` trong `docker-compose.yml`; xác nhận tắt `sentiment` thì `news` vẫn thu thập.
+- [ ] Sửa `api/news.py`, viết `realtime.py`; sinh lại `schema.d.ts`.
+- [ ] Viết trang news; nạp danh sách tin và tóm tắt khi mở trang, cập nhật khi có message trên `news:BTC`.
+- [ ] Viết README bản đầu: yêu cầu cài đặt, chạy bằng `docker compose`, bật profile `sentiment`, lệnh backfill, xóa `experiments` khi nâng cấp từ phase 1, tóm tắt kiến trúc (ba loại tiến trình, các event chính, công thức điểm), các bước demo 1 đến 8.
 - [ ] Suốt phase: xem mọi pull request có thư mục `migrations/`; giữ scheduler chạy trên máy demo.
 
 Test phải viết:
@@ -274,18 +274,18 @@ Test phải viết:
 
 Mốc cuối phase của D: trên máy demo, trang news hiện tin BTC thật có nhãn sentiment và tỉ lệ ba nhãn; tắt `sentiment` thì chart, search và trang news vẫn chạy (tin mới có `sentiment` null), bật lại thì tin bị lỡ được phân tích bù.
 
-### Buổi ghép giữa phase (21/12 tối, khoảng 1 giờ)
+### Buổi ghép giữa phase (tối ngày 3, khoảng 1 giờ)
 
 - [ ] Gộp mọi nhánh vào `main`; `alembic heads` còn một head; `alembic upgrade head` chạy được trên database trống.
 - [ ] Chạy thử `POST /api/search-runs` bằng curl với composite: `experiments` có `metrics`, `score`; `trades` có dòng; `redis-cli psubscribe 'events:*'` thấy đủ chuỗi event ở mục luồng dữ liệu.
 - [ ] Mỗi người báo số giờ còn lại; áp dụng thứ tự cắt ở mục Rủi ro nếu có vai vượt quá.
 
-### Buổi ghép cuối phase (23/12 tối, khoảng 1,5 giờ)
+### Buổi ghép cuối phase (tối ngày 5, khoảng 1,5 giờ)
 
 - [ ] Chạy toàn bộ mục Verification trên máy demo và một máy Windows.
-- [ ] Diễn tập kịch bản demo bước 1 đến 8 hai lần, bấm giờ; ghi lỗi và người sửa trước trưa 24/12.
+- [ ] Diễn tập kịch bản demo bước 1 đến 8 hai lần, bấm giờ; ghi lỗi và người sửa trước trưa ngày 6.
 
-### Buổi demo nội bộ (24/12 chiều, khoảng 1 giờ, bắt buộc)
+### Buổi demo nội bộ (chiều ngày 6, khoảng 1 giờ, bắt buộc)
 
 - [ ] Trước demo: `docker compose --profile sentiment up -d --build --scale worker=2`, chạy backfill sáu khung thời gian đến hiện tại sau khi `api` đã chạy, kiểm tra `GET /api/health`.
 - [ ] Bước 1 (A): mở trang Chart, bốn chart `5m`, `15m`, `1h`, `4h` cập nhật realtime; đổi một chart sang `1d` để chứng minh chỉ chart đó nạp lại.
@@ -334,22 +334,22 @@ Phase đạt khi:
 - `grep -rE "app\.backtest" backend/app/search/search_loop.py backend/app/search/search_manager.py backend/app/search/stop_conditions.py backend/app/search/generators` không có kết quả.
 - Tin BTC có nhãn sentiment và `model_version`; tóm tắt có tỉ lệ ba nhãn; tắt `sentiment` thì `GET /api/health`, chart và search vẫn chạy.
 - `pytest`, `ruff`, `pyright`, build frontend qua cả trên máy lẫn CI; `pytest -m finbert` qua trong container `sentiment`.
-- Buổi demo 24/12 chạy trọn bước 1 đến 8.
+- Buổi demo ngày 6 chạy trọn bước 1 đến 8.
 
 ## Rủi ro
 
 | Rủi ro | Cách xử lý |
 |---|---|
-| C vẫn là vai nặng nhất (khoảng 16 giờ sau khi giao giao diện leaderboard cho A), B sát giới hạn (khoảng 15 giờ) | Buổi ghép 21/12 kiểm tra giờ còn lại. Nếu B trễ, D nhận `metrics-panel.tsx`. Không âm thầm bỏ việc |
-| Cả phase trễ, không kịp mốc 24/12 | Cắt theo thứ tự: (1) đẩy tin realtime qua `news:{coin}`, trang news nạp khi mở là đủ cho bước 8; (2) tự gửi lại `subscribe` khi `/ws` mở lại; (3) sắp xếp leaderboard theo tiêu chí khác `score` trên giao diện, API vẫn giữ; (4) generator chỉ sinh combiner `majority`, `weighted` vẫn có và có test; (5) chấm điểm bù khi `api` khởi động. Không cắt bất kỳ phần nào của bước 1 đến 8 hay danh sách MVP |
-| B trễ evaluator, C không ghép được `backtest_task` | Mốc tối 19/12; evaluator chỉ là hàm thuần trên danh sách `Trade`, B làm trước mọi việc khác |
+| C vẫn là vai nặng nhất (khoảng 16 giờ sau khi giao giao diện leaderboard cho A), B sát giới hạn (khoảng 15 giờ) | Buổi ghép ngày 3 kiểm tra giờ còn lại. Nếu B trễ, D nhận `metrics-panel.tsx`. Không âm thầm bỏ việc |
+| Cả phase trễ, không kịp mốc ngày 6 | Cắt theo thứ tự: (1) đẩy tin realtime qua `news:{coin}`, trang news nạp khi mở là đủ cho bước 8; (2) tự gửi lại `subscribe` khi `/ws` mở lại; (3) sắp xếp leaderboard theo tiêu chí khác `score` trên giao diện, API vẫn giữ; (4) generator chỉ sinh combiner `majority`, `weighted` vẫn có và có test; (5) chấm điểm bù khi `api` khởi động. Không cắt bất kỳ phần nào của bước 1 đến 8 hay danh sách MVP |
+| B trễ evaluator, C không ghép được `backtest_task` | Mốc tối ngày 1; evaluator chỉ là hàm thuần trên danh sách `Trade`, B làm trước mọi việc khác |
 | Majority vote của các tín hiệu dạng sự kiện (cắt MA) hiếm khi trùng nhau, nhiều composite có 0 trade | Chấp nhận vì đề không chấm lãi lỗ; `LEADERBOARD_MIN_TRADES` loại các experiment này khỏi bảng; ghi nhận xét này vào ADR |
 | Mất event pub/sub khi `api` hoặc `sentiment` khởi động lại | Ranking chấm điểm bù và sentiment worker phân tích bù khi khởi động; run đang chạy chuyển `stopped`. Retry và DLQ để phase 3 |
 | Sáu luồng WebSocket tới Binance bị giới hạn | Binance cho phép nhiều luồng mỗi IP; nếu bị chặn, đổi sang combined stream trong `BinanceProvider` mà không đổi interface |
 | Khoảng trống nến giữa lúc backfill và lúc ingest bắt đầu | Chạy backfill sau khi `api` đã chạy; bù nến tự động thuộc phase 3 |
 | `/overlays` tính lại trong `api` làm chậm request | Dataset khoảng 2.000 nến, tính dưới một giây trong `asyncio.to_thread`; nếu chậm thì giới hạn số nến trả về chứ không lưu overlay |
-| Model FinBERT tải lâu hoặc mạng chặn Hugging Face trên máy demo | D tải model vào volume trước 22/12; cố định revision; tắt `sentiment` không ảnh hưởng phần khác |
-| Ba migration mới cùng ngày tạo nhiều head | Thứ tự chốt sáng 19/12; CI chặn khi có hơn một head; D xem mọi pull request có `migrations/` |
+| Model FinBERT tải lâu hoặc mạng chặn Hugging Face trên máy demo | D tải model vào volume trước ngày 4; cố định revision; tắt `sentiment` không ảnh hưởng phần khác |
+| Ba migration mới cùng ngày tạo nhiều head | Thứ tự chốt sáng ngày 1; CI chặn khi có hơn một head; D xem mọi pull request có `migrations/` |
 
 ## Thay đổi hợp đồng đã đưa vào phase 0
 

@@ -9,9 +9,9 @@ dependencies: [3]
 
 # Phase 4: Tài liệu và luyện vấn đáp
 
-Bản nháp: rà lại cuối phase 3 (28/12) theo những gì các phase trước thực sự làm ra.
+Bản nháp: rà lại cuối phase 3 theo những gì các phase trước thực sự làm ra.
 
-Thời gian: 29–30/12 (thứ Ba và thứ Tư). Ngày 31/12 để dự phòng và nộp. Mỗi người khoảng 6–8 giờ việc riêng, cộng khoảng 5 giờ làm chung (hai lần diễn tập, một buổi hỏi thử), tổng khoảng 50 giờ.
+Thời lượng: 2 ngày, thêm ngày 3 để dự phòng và nộp. Mỗi người khoảng 6–8 giờ việc riêng, cộng khoảng 5 giờ làm chung (hai lần diễn tập, một buổi hỏi thử), tổng khoảng 50 giờ.
 
 Tài liệu nền: [kế hoạch tổng quát](plan.md) (9 tiêu chí hoàn thành), [phân công](team-ownership.md), [phase 0](phase-00-contracts-and-skeleton.md) (hợp đồng, event, API), [phase 1](phase-01-vertical-slices.md), [phase 3](phase-03-extensions-and-reliability.md), [tổng quan kiến trúc](../../docs/architecture-overview.md). Đề bài: mục 32, 34, 39–47, đặc biệt mục 40 (8 câu hỏi), 45 (sản phẩm nộp), 46 (kịch bản demo).
 
@@ -28,19 +28,19 @@ Nộp đủ năm sản phẩm của mục 45 với mọi con số là số đo t
 
 ## Phụ thuộc và điểm giao nhau
 
-Phase này chỉ chạy kịp nếu những thứ dưới đây đã có trước sáng 29/12. Buổi ghép cuối phase 3 (28/12) kiểm từng dòng; dòng nào thiếu thì người giao làm tối 28/12.
+Phase này chỉ chạy kịp nếu những thứ dưới đây đã có trước sáng ngày 1. Buổi ghép cuối phase 3 kiểm từng dòng; dòng nào thiếu thì người giao làm ngay tối hôm đó.
 
 | Người chờ | Người giao | Thứ được giao | Hạn |
 |---|---|---|---|
-| Cả nhóm | Cả nhóm | Máy demo đã chốt; có `main` đã qua mốc phase 3 và tag `phase-3` | 28/12 |
-| Cả nhóm | A, B, C, D | Mỗi ADR nháp đã có trong `docs/adr/` (mỗi người một bản cuối phase 1, thêm các bản nháp của phase 2 và 3) | 28/12 |
-| Cả nhóm | D | Tài liệu kiến trúc bản đầu và bảng benchmark 1, 2, 4 worker từ phase 3 | 28/12 |
-| D, A | A | Nến BTCUSDT khung `5m`, `15m`, `1h`, `4h` đã backfill trên máy demo; ingest chạy đủ bốn khung này | 28/12 |
-| A | A | Cách đo độ trễ đến chart (so thời điểm đóng nến `1m` với lúc frontend nhận message), làm trong phase 3 | 28/12 |
-| B | B | Nhánh `demo/macd` chứa kết quả diễn tập MACD của phase 3 (file strategy, một dòng đăng ký, file test), chưa gộp vào `main` | 28/12 |
-| D | D | Tin BTC đã được thu thập liên tục từ 16/12 và đã có sentiment trên máy demo; model FinBERT đã nằm trong volume | 28/12 |
+| Cả nhóm | Cả nhóm | Máy demo đã chốt; có `main` đã qua mốc phase 3 và tag `phase-3` | Cuối phase 3 |
+| Cả nhóm | A, B, C, D | Mỗi ADR nháp đã có trong `docs/adr/` (mỗi người một bản cuối phase 1, thêm các bản nháp của phase 2 và 3) | Cuối phase 3 |
+| Cả nhóm | D | Tài liệu kiến trúc bản đầu và bảng benchmark 1, 2, 4 worker từ phase 3 | Cuối phase 3 |
+| D, A | A | Nến BTCUSDT khung `5m`, `15m`, `1h`, `4h` đã backfill trên máy demo; ingest chạy đủ bốn khung này | Cuối phase 3 |
+| A | A | Cách đo độ trễ đến chart (so thời điểm đóng nến `1m` với lúc frontend nhận message), làm trong phase 3 | Cuối phase 3 |
+| B | B | Nhánh `demo/macd` chứa kết quả diễn tập MACD của phase 3 (file strategy, một dòng đăng ký, file test), chưa gộp vào `main` | Cuối phase 3 |
+| D | D | Tin BTC đã được thu thập liên tục từ giữa phase 1 và đã có sentiment trên máy demo; model FinBERT đã nằm trong volume | Cuối phase 3 |
 
-Trong phase: B và C chờ D gộp `docs/measurements.md` (trưa 29/12) để trích số; D chờ A, B, C nộp phần tài liệu kiến trúc (tối 29/12) để ghép.
+Trong phase: B và C chờ D gộp `docs/measurements.md` (trưa ngày 1) để trích số; D chờ A, B, C nộp phần tài liệu kiến trúc (tối ngày 1) để ghép.
 
 ## Files to Create / Modify
 
@@ -161,11 +161,11 @@ Người rà: A rà dòng realtime, C rà dòng backtest và leaderboard, B rà 
 | 7. Binance WebSocket disconnect thì phục hồi thế nào | A | C | `backend/app/market_data/ingest.py`, `backfill.py`, phần bù nến của phase 3 | Màn rút mạng |
 | 8. Kết quả trên leaderboard do version strategy nào tạo | B | A | `contracts/strategy.py` (`spec_hash`), bảng `experiments` (`spec`, `code_version`), `GET /api/experiments/{id}` | Bấm Top 1, gọi `GET /api/experiments/{id}`, đối chiếu `spec_hash` và `code_version` với `git log` |
 
-Mỗi người chính hai câu, dự bị hai câu. Vì chưa biết vấn đáp theo nhóm hay từng người, buổi hỏi thử ngày 30/12 có một vòng mỗi người trả lời một câu không phải của mình.
+Mỗi người chính hai câu, dự bị hai câu. Vì chưa biết vấn đáp theo nhóm hay từng người, buổi hỏi thử ngày 2 có một vòng mỗi người trả lời một câu không phải của mình.
 
 ## Tasks & Steps
 
-### Ngày 1 (29/12)
+### Ngày 1
 
 Sáng, mỗi người làm phần mình (khoảng 3,5 giờ):
 
@@ -185,9 +185,9 @@ Tối, cả nhóm (khoảng 2 giờ):
 
 - [ ] Duyệt ADR 0001 (20 phút).
 - [ ] Diễn tập lần 1 trọn kịch bản, bấm giờ từng bước, có thể trên máy khác máy demo. Một người không thao tác ghi lại mọi lỗi và chỗ vượt giờ.
-- [ ] Phân loại lỗi: chặn demo (sửa sáng 30/12) hay không chặn (ghi vào mục hạn chế). Chỉ lỗi chặn demo được sửa.
+- [ ] Phân loại lỗi: chặn demo (sửa sáng ngày 2) hay không chặn (ghi vào mục hạn chế). Chỉ lỗi chặn demo được sửa.
 
-### Ngày 2 (30/12)
+### Ngày 2
 
 Sáng (khoảng 3,5 giờ):
 
@@ -205,11 +205,11 @@ Chiều, cả nhóm (khoảng 3 giờ):
 
 Tối: mỗi người sửa tài liệu phần mình theo ghi chép diễn tập và hỏi thử; C cập nhật `docs/demo-script.md` với thời lượng thật.
 
-### Ngày 3 (31/12): dự phòng và nộp
+### Ngày 3: dự phòng và nộp
 
 - [ ] Sáng, D: chạy bảng kiểm tra cuối; CI xanh trên `main`; gắn tag `v1.0.0`; nộp theo danh sách file nộp.
 - [ ] Sáng, cả nhóm: diễn tập nhanh lần 3 (30 phút) chỉ các bước từng lỗi hoặc vượt giờ.
-- [ ] Chiều: không đổi code. Chỉ dùng để xử lý việc trễ của ngày 30/12.
+- [ ] Chiều: không đổi code. Chỉ dùng để xử lý việc trễ của ngày 2.
 
 ## Diễn tập
 
@@ -237,7 +237,7 @@ Các màn thêm sau 10 bước:
 - [ ] Dừng một worker (C nói, A thao tác, 2 phút): `docker kill` một container worker giữa lúc search chạy (giả lập worker chết đột ngột; `docker compose stop` thì worker chạy xong job rồi mới tắt); job đang dở được chạy lại, số job lỗi hiện trên màn hình trạng thái, search không dừng.
 - [ ] Scale worker (C nói, D thao tác, 4 phút): `docker compose up -d --scale worker=1`, rồi 2, rồi 4; `GET /api/health` báo đúng số worker; chạy một đoạn ngắn và so với bảng trong `docs/measurements.md`, không chạy lại toàn bộ benchmark trước giảng viên.
 
-Hai lần diễn tập trọn vẹn đều bấm giờ: lần 1 tối 29/12, lần 2 chiều 30/12 trên đúng máy demo. Tổng mục tiêu khoảng 30 phút cho 10 bước cộng sáu màn thêm. Người ghi chép đổi luân phiên để ai cũng được thao tác ít nhất một lần.
+Hai lần diễn tập trọn vẹn đều bấm giờ: lần 1 tối ngày 1, lần 2 chiều ngày 2 trên đúng máy demo. Tổng mục tiêu khoảng 30 phút cho 10 bước cộng sáu màn thêm. Người ghi chép đổi luân phiên để ai cũng được thao tác ít nhất một lần.
 
 ## Phương án dự phòng cho buổi demo
 
@@ -245,7 +245,7 @@ Hai lần diễn tập trọn vẹn đều bấm giờ: lần 1 tối 29/12, l�
 |---|---|---|
 | Mạng chậm hoặc Binance không truy cập được | Nến bốn khung đã nạp đến sát ngày demo; điện thoại phát mạng 4G làm mạng thứ hai | Chuyển sang mạng điện thoại; nếu vẫn không được, chart chạy trên dữ liệu đã có và nhóm nói thẳng realtime đang mất, dùng chính tình huống này làm màn câu hỏi 7; bước realtime chiếu bằng video |
 | Model sentiment chưa tải | Model nằm trong volume trên máy demo; tin đã có sentiment trong database | Trang news vẫn hiện sentiment đã lưu; dùng tình huống này làm màn câu hỏi 5 |
-| Máy demo hỏng | Máy dự phòng thứ hai đã `docker compose pull`/`build` và đã khôi phục bản xuất dữ liệu, đã chạy thử 10 bước sáng 31/12 | Chuyển máy, khôi phục mất dưới 10 phút |
+| Máy demo hỏng | Máy dự phòng thứ hai đã `docker compose pull`/`build` và đã khôi phục bản xuất dữ liệu, đã chạy thử 10 bước sáng ngày 3 | Chuyển máy, khôi phục mất dưới 10 phút |
 | Mọi thứ đều hỏng | Video quay màn hình toàn bộ diễn tập lần 2, lưu trên máy, USB và Google Drive | Chiếu video, trả lời câu hỏi bằng code trên GitHub |
 
 Dữ liệu demo: D xuất database sau diễn tập lần 2 bằng `docker compose exec postgres pg_dump -U postgres -Fc cryptoinsight > demo-data.dump`, lưu ngoài repo (USB và Google Drive), thử khôi phục bằng `pg_restore` trên máy dự phòng. Không đưa file dump vào git.
@@ -302,9 +302,9 @@ Phase đạt khi:
 | Rủi ro | Cách xử lý |
 |---|---|
 | Khối lượng tài liệu vượt hai ngày, nhất là C (ba ADR, ba dòng Architecture Fit, hai câu hỏi, kịch bản demo) | ADR nháp 0007 và 0008 phải có từ phase 2–3; nếu C quá tải, B nhận viết `docs/demo-script.md`, C chỉ rà |
-| Diễn tập lộ lỗi chặn demo vào tối 30/12 | Sáng 31/12 chỉ sửa lỗi chặn demo; nếu không sửa kịp thì bước đó chạy bằng video và ghi vào mục hạn chế |
+| Diễn tập lộ lỗi chặn demo vào tối ngày 2 | Sáng ngày 3 chỉ sửa lỗi chặn demo; nếu không sửa kịp thì bước đó chạy bằng video và ghi vào mục hạn chế |
 | Số đo trên máy demo khác số phase 3 | Lấy số trên máy demo làm số chính thức, giữ số phase 3 kèm cấu hình máy để giải thích chênh lệch |
-| Cách đo độ trễ đến chart của phase 3 chưa xong | A làm ngay sáng 29/12 theo đúng cách đã ghi ở phase 3 (so lúc frontend nhận message với thời điểm đóng nến `1m`) và ghi rõ giới hạn |
+| Cách đo độ trễ đến chart của phase 3 chưa xong | A làm ngay sáng ngày 1 theo đúng cách đã ghi ở phase 3 (so lúc frontend nhận message với thời điểm đóng nến `1m`) và ghi rõ giới hạn |
 | Máy demo thiếu RAM khi chạy FinBERT cùng 4 worker | Thử ở diễn tập lần 2; nếu thiếu, tắt sentiment trong màn scale và nói rõ lý do |
 | Tài liệu nhắc tên file hoặc event không còn đúng | Người rà kiểm mọi đường dẫn bằng `grep`; tên event lấy từ `contracts/events.py` |
 | Không tìm được người ngoài nhóm | Dùng máy sạch (tài khoản macOS mới hoặc bản WSL mới) |
