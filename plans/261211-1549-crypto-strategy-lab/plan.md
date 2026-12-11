@@ -1,3 +1,16 @@
+---
+title: "Crypto Strategy Lab – Kế hoạch tổng quát"
+description: "Xây nền tảng phân tích, kết hợp và đánh giá chiến lược giao dịch crypto cho đồ án Kiến trúc phần mềm."
+status: pending
+priority: P1
+effort: 20d
+branch: main
+tags: [feature, backend, frontend, docs]
+blockedBy: []
+blocks: []
+created: 2026-12-11
+---
+
 # Crypto Strategy Lab – Kế hoạch tổng quát
 
 Trạng thái: bản tổng quát, chưa có bước thực thi chi tiết. Mỗi phase sẽ được viết chi tiết sau khi nhóm duyệt bản này.
