@@ -27,7 +27,7 @@ D có phần tính năng nhỏ hơn nên kiêm thêm: Docker Compose, README, gh
 
 - Hợp đồng dữ liệu chung chỉ đổi khi cả nhóm đồng ý, vì mọi lát cắt phụ thuộc vào nó.
 - Mỗi người viết ADR cho quyết định trong phần mình ngay khi ra quyết định, không để dồn đến phase 4.
-- Cuối mỗi phase có một buổi ghép và chạy thử chung. Mốc 24/12 là buổi demo nội bộ bắt buộc.
+- Cuối mỗi phase có một buổi ghép và chạy thử chung. Buổi demo nội bộ cuối phase 2 là bắt buộc.
 
 ## Điểm cần chú ý
 

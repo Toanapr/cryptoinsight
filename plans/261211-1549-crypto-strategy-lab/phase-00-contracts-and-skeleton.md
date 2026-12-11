@@ -9,7 +9,7 @@ dependencies: []
 
 # Phase 0: Hợp đồng chung và khung repo
 
-Thời gian: 12–13/12. Cả nhóm làm cùng nhau, tổng khoảng 18 giờ công.
+Thời lượng: 2 ngày. Cả nhóm làm cùng nhau, tổng khoảng 18 giờ công.
 
 Tài liệu nền: [tổng quan kiến trúc](../../docs/architecture-overview.md), [phân công](team-ownership.md), [kế hoạch tổng quát](plan.md).
 
@@ -23,7 +23,7 @@ Chốt mọi thứ mà bốn lát cắt cùng dùng và dựng một repo chạy
 - Bảng trong database: mỗi người tự thêm migration cho phần mình ở phase 1.
 - Giao diện thật: frontend chỉ có khung và một trang kiểm tra kết nối.
 
-## Việc cần chuẩn bị trước ngày 12/12
+## Việc cần chuẩn bị trước khi bắt đầu
 
 - Mỗi người cài Git, Docker Desktop, Node bản LTS và `uv`.
 - Máy Windows bật WSL2 và clone repo vào trong WSL, không đặt ở ổ `C:\`.
@@ -152,7 +152,7 @@ So với cấu trúc thư mục dự kiến trong tài liệu kiến trúc, bả
 
 ## Tasks & Steps
 
-### Ngày 1 (12/12)
+### Ngày 1
 
 Buổi họp đầu, cả nhóm, khoảng 2 giờ:
 
@@ -172,7 +172,7 @@ Sau buổi họp, mỗi người một nhánh:
 - [x] A: dựng `frontend/` bằng Vite; cấu hình proxy `/api` và `/ws` sang cổng 8000; khung giao diện có thanh điều hướng với bốn mục Chart, Search, Leaderboard, News.
 - [x] A: khai báo `MarketDataProvider`.
 
-### Ngày 2 (13/12)
+### Ngày 2
 
 - [x] D: viết `GET /api/health` kiểm tra PostgreSQL, Redis và đếm số RQ worker đang chạy; viết `test_health.py`.
 - [x] D: viết `backend/sentiment.Dockerfile` cài `torch` bản CPU và lưu model vào volume; build thử một lần.
@@ -218,7 +218,7 @@ Phase đạt khi:
 | Rủi ro | Cách xử lý |
 |---|---|
 | Bàn hợp đồng quá lâu, ăn vào thời gian phase 1 | Giới hạn buổi họp 2 giờ; chỗ nào chưa chắc thì chốt theo đề xuất và ghi lại để xem lại cuối phase 1 |
-| Docker trên Windows chậm hoặc không tự nạp lại code | Clone repo trong WSL; kiểm tra ngay ngày 12/12, không để đến ngày 13 |
+| Docker trên Windows chậm hoặc không tự nạp lại code | Clone repo trong WSL; kiểm tra ngay ngày 1, không để đến ngày 2 |
 | Image sentiment nặng, build lâu | Chỉ D build ở phase này; ba người còn lại không khởi động service `sentiment` |
 | Hợp đồng thiếu trường, đến phase 1 mới phát hiện | Chấp nhận sửa trong phase 1 theo quy trình báo nhóm; tag `contracts-v0` là mốc để so sánh |
 | Bốn người cùng sửa `pyproject.toml` gây xung đột | D tạo file này trước và gộp sớm trong ngày 1; người khác thêm dependency qua pull request nhỏ |

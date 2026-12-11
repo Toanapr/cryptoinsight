@@ -9,9 +9,9 @@ dependencies: [2]
 
 # Phase 3: Mở rộng và độ tin cậy
 
-Bản nháp: rà lại vào buổi demo nội bộ cuối phase 2 (24/12) theo những gì phase 2 thực sự làm ra.
+Bản nháp: rà lại vào buổi demo nội bộ cuối phase 2 theo những gì phase 2 thực sự làm ra.
 
-Thời gian: 25–28/12 (thứ Sáu đến thứ Hai, gồm hai ngày cuối tuần). Chỉ bắt đầu khi mốc MVP của phase 2 đạt. Bốn người làm song song, mỗi người khoảng 10–12 giờ công, tổng khoảng 45 giờ; Genetic generator là mục tùy chọn nằm ngoài con số này.
+Thời lượng: 4 ngày. Chỉ bắt đầu khi mốc MVP của phase 2 đạt. Bốn người làm song song, mỗi người khoảng 10–12 giờ công, tổng khoảng 45 giờ; Genetic generator là mục tùy chọn nằm ngoài con số này.
 
 Tài liệu nền: [phase 0](phase-00-contracts-and-skeleton.md) (hợp đồng, interface, event, API), [phase 1](phase-01-vertical-slices.md) (tên file, bảng, hàm đã có), [phase 2](phase-02-mvp-integration.md), [tổng quan kiến trúc](../../docs/architecture-overview.md), [phân công](team-ownership.md). Đề bài: mục 17, 18, 23, 24, 30, 32, 40–44, 45.3, 46.
 
@@ -31,12 +31,12 @@ Biến các scenario vấn đáp của đề (thêm MACD, đổi generator, tăn
 
 | Người chờ | Người giao | Thứ được giao | Hạn |
 |---|---|---|---|
-| Cả nhóm | B, C, D | Đồng ý các mục ở "Đề xuất sửa hợp đồng"; gắn tag hợp đồng tiếp theo | Trưa 25/12 |
-| B | D | Hàm đọc chuỗi sentiment theo giờ và dữ liệu đã dựng lại cho BTC | Trưa 26/12 |
-| C | B | `SentimentStrategy` đã đăng ký, worker nạp được dữ liệu đầu vào cho strategy | Tối 26/12 |
-| D | C | Retry và idempotency đã gộp vào `main` (benchmark chạy trên worker ổn định) | Tối 26/12 |
-| A | B | Bảng trade của phase 2 phát được sự kiện chọn một dòng | Tối 26/12 |
-| D | A, B, C | Mỗi người một đoạn mô tả luồng của mình cho tài liệu kiến trúc | Tối 27/12 |
+| Cả nhóm | B, C, D | Đồng ý các mục ở "Đề xuất sửa hợp đồng"; gắn tag hợp đồng tiếp theo | Trưa ngày 1 |
+| B | D | Hàm đọc chuỗi sentiment theo giờ và dữ liệu đã dựng lại cho BTC | Trưa ngày 2 |
+| C | B | `SentimentStrategy` đã đăng ký, worker nạp được dữ liệu đầu vào cho strategy | Tối ngày 2 |
+| D | C | Retry và idempotency đã gộp vào `main` (benchmark chạy trên worker ổn định) | Tối ngày 2 |
+| A | B | Bảng trade của phase 2 phát được sự kiện chọn một dòng | Tối ngày 2 |
+| D | A, B, C | Mỗi người một đoạn mô tả luồng của mình cho tài liệu kiến trúc | Tối ngày 3 |
 
 Quy tắc chờ: không ai đứng chờ. B viết `SentimentStrategy` và test với bảng sentiment dựng trong test cho đến khi D giao; D chạy benchmark thử trên `main` hiện có rồi chạy lại khi C gộp; C chạy bước 9 và 10 bằng strategy information của B ngay khi nhánh của B gộp.
 
@@ -71,15 +71,15 @@ File sửa:
 
 Các bước:
 
-- [ ] 25/12: viết `backoff.py` và test; sửa `ingest.py` dùng backoff, ghi log mức warning mỗi lần nối lại kèm thời gian chờ.
-- [ ] 25/12: viết `latest_open_time` và `gap_filler.py`; gọi bù khi khởi động `api`.
-- [ ] 26/12: thêm phát hiện khoảng thiếu trong vòng nhận nến và quy tắc nến trùng, nến sai thứ tự; viết test ingest với stream giả lập trong test.
-- [ ] 26/12: thêm mục `market` vào `GET /api/health`.
-- [ ] 27/12: frontend: `ws-client.ts` tự nối lại, `connection-status-badge.tsx`, chart nạp lại đoạn thiếu khi nối lại.
-- [ ] 27/12: thêm cách đo độ trễ đến chart: với mỗi nến `1m` vừa đóng, frontend ghi vào console hiệu giữa lúc nhận message và thời điểm đóng nến; lấy 100 mẫu, ghi p50 và p95 vào `docs/measurements.md` kèm giới hạn của cách đo (gồm cả độ trễ phía Binance và lệch đồng hồ máy).
-- [ ] 27/12: chạy diễn tập lỗi số 1 trên máy demo, ghi kết quả vào `docs/scenario-evidence.md`.
-- [ ] 28/12 (dễ cắt): highlight trade: bấm một dòng thì chart cuộn đến khoảng thời gian của trade, nhấn mạnh hai marker Entry và Exit của trade đó, làm mờ các marker khác, vẽ một vùng giữa giá vào và giá ra; bấm lần nữa thì bỏ highlight.
-- [ ] 28/12: viết ADR nháp "kết nối lại có backoff và bù nến qua REST" tại `docs/adr/`.
+- [ ] Viết `backoff.py` và test; sửa `ingest.py` dùng backoff, ghi log mức warning mỗi lần nối lại kèm thời gian chờ.
+- [ ] Viết `latest_open_time` và `gap_filler.py`; gọi bù khi khởi động `api`.
+- [ ] Thêm phát hiện khoảng thiếu trong vòng nhận nến và quy tắc nến trùng, nến sai thứ tự; viết test ingest với stream giả lập trong test.
+- [ ] Thêm mục `market` vào `GET /api/health`.
+- [ ] Frontend: `ws-client.ts` tự nối lại, `connection-status-badge.tsx`, chart nạp lại đoạn thiếu khi nối lại.
+- [ ] Thêm cách đo độ trễ đến chart: với mỗi nến `1m` vừa đóng, frontend ghi vào console hiệu giữa lúc nhận message và thời điểm đóng nến; lấy 100 mẫu, ghi p50 và p95 vào `docs/measurements.md` kèm giới hạn của cách đo (gồm cả độ trễ phía Binance và lệch đồng hồ máy).
+- [ ] Chạy diễn tập lỗi số 1 trên máy demo, ghi kết quả vào `docs/scenario-evidence.md`.
+- [ ] Dễ cắt: highlight trade: bấm một dòng thì chart cuộn đến khoảng thời gian của trade, nhấn mạnh hai marker Entry và Exit của trade đó, làm mờ các marker khác, vẽ một vùng giữa giá vào và giá ra; bấm lần nữa thì bỏ highlight.
+- [ ] Viết ADR nháp "kết nối lại có backoff và bù nến qua REST" tại `docs/adr/`.
 
 Test phải viết:
 
@@ -105,19 +105,19 @@ File sửa: `backend/app/contracts/strategy.py`, `backend/app/strategy/base.py` 
 
 Các bước:
 
-- [ ] 25/12 sáng: trình bày đề xuất sửa hợp đồng trong buổi họp ngắn; sửa `contracts/strategy.py` và `base.py`; giữ giá trị mặc định rỗng để mọi strategy cũ chạy không đổi.
-- [ ] 25/12: viết `test_no_lookahead.py` chạy cho mọi strategy trong `registry.list_meta()` với tham số mặc định và cho một spec tổ hợp: chạy trên toàn bộ fixture và trên fixture bị cắt ở các vị trí k khác nhau; tín hiệu của các nến trước k phải giống nhau. Vì test lặp qua registry nên strategy thêm sau (kể cả MACD) tự được kiểm tra.
-- [ ] 25/12–26/12: sửa strategy nào làm test thất bại. Phase 2 đã định nghĩa Support/Resistance chỉ từ các nến trước nến đang xét và có test riêng; test tổng quát này kiểm lại điều đó cùng mọi strategy khác và composite.
-- [ ] 26/12: viết `sentiment.py` và `inputs.py`; sửa `run_backtest`, endpoint overlay và (cùng C) `backtest_task.py`; đăng ký `news_sentiment`.
-- [ ] 26/12 chiều: nối với hàm của D, chạy CLI backtest `news_sentiment` trên BTCUSDT `1h` trong khoảng đã có tin; gộp và báo C.
-- [ ] 27/12: diễn tập MACD trên nhánh `demo/macd` tách từ `main`: id `macd`, category `trend`, tham số `fast_period`, `slow_period`, `signal_period` (mặc định 12, 26, 9); EMA tính bằng pandas ngay trong `macd.py` để không phải sửa `indicators.py`; overlay đường MACD và đường signal ở pane `separate`. Không gộp nhánh vào `main`; giữ nguyên để demo.
-- [ ] 27/12: chạy nhánh MACD với `docker compose up` và kiểm tra: MACD có trong `GET /api/strategies`, có trong bộ chọn strategy, backtest được, chart vẽ được overlay, Domain-guided chọn được MACD vào nhóm trend, test look-ahead tự chạy cho MACD.
-- [ ] 27/12: lập bảng bằng chứng trong `docs/scenario-evidence.md`: kết quả `git diff --stat main...demo/macd` và bảng các component Controller, Backtester, Evaluator, Combiner, Ranking, Search, UI, Database, Contracts với cột "Có sửa không" và "Vì sao không cần sửa".
-- [ ] 28/12: chạy bước 9 cùng C; viết ADR nháp "mở rộng StrategyContext bằng đầu vào khai báo trong StrategyMeta" tại `docs/adr/`.
+- [ ] Trình bày đề xuất sửa hợp đồng trong buổi họp ngắn; sửa `contracts/strategy.py` và `base.py`; giữ giá trị mặc định rỗng để mọi strategy cũ chạy không đổi.
+- [ ] Viết `test_no_lookahead.py` chạy cho mọi strategy trong `registry.list_meta()` với tham số mặc định và cho một spec tổ hợp: chạy trên toàn bộ fixture và trên fixture bị cắt ở các vị trí k khác nhau; tín hiệu của các nến trước k phải giống nhau. Vì test lặp qua registry nên strategy thêm sau (kể cả MACD) tự được kiểm tra.
+- [ ] Sửa strategy nào làm test thất bại. Phase 2 đã định nghĩa Support/Resistance chỉ từ các nến trước nến đang xét và có test riêng; test tổng quát này kiểm lại điều đó cùng mọi strategy khác và composite.
+- [ ] Viết `sentiment.py` và `inputs.py`; sửa `run_backtest`, endpoint overlay và (cùng C) `backtest_task.py`; đăng ký `news_sentiment`.
+- [ ] Nối với hàm của D, chạy CLI backtest `news_sentiment` trên BTCUSDT `1h` trong khoảng đã có tin; gộp và báo C.
+- [ ] Diễn tập MACD trên nhánh `demo/macd` tách từ `main`: id `macd`, category `trend`, tham số `fast_period`, `slow_period`, `signal_period` (mặc định 12, 26, 9); EMA tính bằng pandas ngay trong `macd.py` để không phải sửa `indicators.py`; overlay đường MACD và đường signal ở pane `separate`. Không gộp nhánh vào `main`; giữ nguyên để demo.
+- [ ] Chạy nhánh MACD với `docker compose up` và kiểm tra: MACD có trong `GET /api/strategies`, có trong bộ chọn strategy, backtest được, chart vẽ được overlay, Domain-guided chọn được MACD vào nhóm trend, test look-ahead tự chạy cho MACD.
+- [ ] Lập bảng bằng chứng trong `docs/scenario-evidence.md`: kết quả `git diff --stat main...demo/macd` và bảng các component Controller, Backtester, Evaluator, Combiner, Ranking, Search, UI, Database, Contracts với cột "Có sửa không" và "Vì sao không cần sửa".
+- [ ] Chạy bước 9 cùng C; viết ADR nháp "mở rộng StrategyContext bằng đầu vào khai báo trong StrategyMeta" tại `docs/adr/`.
 
 Test phải viết:
 
-- `backend/tests/strategy/test_no_lookahead.py`: như mô tả ở bước 25/12.
+- `backend/tests/strategy/test_no_lookahead.py`: như mô tả ở danh sách việc bên trên.
 - `backend/tests/strategy/test_sentiment_strategy.py`: bảng sentiment dựng trong test cho `BUY`, `SELL`, `HOLD` đúng nến; thêm một khung giờ kết thúc sau thời điểm đóng của nến t thì tín hiệu của nến t không đổi; một tin xuất bản đúng trong khung giờ của nến t+1 không ảnh hưởng nến t; không có dữ liệu thì mọi tín hiệu là `HOLD`.
 - `backend/tests/backtest/test_inputs.py`: spec không cần đầu vào thì không gọi hàm đọc sentiment; spec tổ hợp có một nút `news_sentiment` thì nạp đúng một lần; chuỗi trả về chỉ chứa khung giờ có thời điểm kết thúc không vượt `end_time` của dataset.
 - `backend/tests/strategy/test_macd.py` (chỉ trên nhánh diễn tập): giá dựng sẵn cho đường MACD cắt đường signal đúng nến mong đợi.
@@ -151,13 +151,13 @@ File sửa:
 
 Các bước:
 
-- [ ] 25/12 sáng: thử nghiệm ngắn (tối đa 1 giờ) với bản RQ trong lockfile: `docker kill` một worker đang chạy job rồi xem job đi đâu (registry đang chạy, registry lỗi, có tự retry không) và mất bao lâu. Ghi kết quả vào ADR; kết quả quyết định `recovery.py` chỉ cần gọi dọn registry hay phải tự đẩy lại job.
-- [ ] 25/12: pull request chuẩn bị: `param_sampling.py`, bảng generator trong `__init__.py`, vòng search và `POST /api/search-runs` dựng generator theo tên, `GET /api/generators`. Hành vi với `random` không đổi.
-- [ ] 26/12: pull request riêng chỉ gồm `domain_guided_generator.py`, một dòng đăng ký và test. Pull request này không được chạm `backtest/`, evaluator, ranking; kết quả `git diff --stat` của nó được dán vào `docs/scenario-evidence.md`.
-- [ ] 26/12: retry trong `rq_job_queue.py`, `recovery.py`, transaction trong `experiment_store.py`, đếm theo database trong vòng search.
-- [ ] 27/12: `stats.py` và ba endpoint; số liệu gồm trạng thái vòng lặp, generator, `candidates_tested`, số job đang chờ và đang chạy, số worker, thời gian backtest trung bình và p95 từ `duration_ms`, số job lỗi, số candidate mỗi phút, strategy đứng đầu kèm `spec_hash` và `code_version`.
-- [ ] 27/12: frontend: bảng điều khiển nạp số liệu khi mở trang, nạp lại (tối đa mỗi giây một lần) khi có message trên kênh `search:{run_id}`; bảng job lỗi hiện `experiment_id`, strategy, số lần thử, lỗi.
-- [ ] 28/12: chạy bước 10 với Domain-guided, diễn tập lỗi số 3; viết ADR nháp "generator theo kiểu `propose` và `feedback`, chọn theo tên" tại `docs/adr/`; bổ sung phần retry và idempotency vào ADR nháp về queue và worker đã viết ở phase 1.
+- [ ] Thử nghiệm ngắn (tối đa 1 giờ) với bản RQ trong lockfile: `docker kill` một worker đang chạy job rồi xem job đi đâu (registry đang chạy, registry lỗi, có tự retry không) và mất bao lâu. Ghi kết quả vào ADR; kết quả quyết định `recovery.py` chỉ cần gọi dọn registry hay phải tự đẩy lại job.
+- [ ] Pull request chuẩn bị: `param_sampling.py`, bảng generator trong `__init__.py`, vòng search và `POST /api/search-runs` dựng generator theo tên, `GET /api/generators`. Hành vi với `random` không đổi.
+- [ ] Pull request riêng chỉ gồm `domain_guided_generator.py`, một dòng đăng ký và test. Pull request này không được chạm `backtest/`, evaluator, ranking; kết quả `git diff --stat` của nó được dán vào `docs/scenario-evidence.md`.
+- [ ] Retry trong `rq_job_queue.py`, `recovery.py`, transaction trong `experiment_store.py`, đếm theo database trong vòng search.
+- [ ] `stats.py` và ba endpoint; số liệu gồm trạng thái vòng lặp, generator, `candidates_tested`, số job đang chờ và đang chạy, số worker, thời gian backtest trung bình và p95 từ `duration_ms`, số job lỗi, số candidate mỗi phút, strategy đứng đầu kèm `spec_hash` và `code_version`.
+- [ ] Frontend: bảng điều khiển nạp số liệu khi mở trang, nạp lại (tối đa mỗi giây một lần) khi có message trên kênh `search:{run_id}`; bảng job lỗi hiện `experiment_id`, strategy, số lần thử, lỗi.
+- [ ] Chạy bước 10 với Domain-guided, diễn tập lỗi số 3; viết ADR nháp "generator theo kiểu `propose` và `feedback`, chọn theo tên" tại `docs/adr/`; bổ sung phần retry và idempotency vào ADR nháp về queue và worker đã viết ở phase 1.
 - [ ] Tùy chọn, chỉ khi các mục trên đã xong: `GeneticGenerator`: thế hệ đầu lấy từ `param_sampling.py`, `feedback(results)` giữ điểm của thế hệ trước, thế hệ sau chọn cha mẹ bằng tournament, lai ghép danh sách nút con và tham số, đột biến tham số trong khoảng schema; đăng ký một dòng như Domain-guided.
 
 Test phải viết:
@@ -197,14 +197,14 @@ File sửa: `backend/app/news/sentiment_worker.py` (sau khi lưu một `Sentimen
 
 Các bước:
 
-- [ ] 25/12: migration, bảng `sentiment_hourly` trong `backend/app/news/models.py`, hàm tính lại khung giờ; báo nhóm trước khi gộp migration.
-- [ ] 25/12: hàm đọc chuỗi, lệnh `--rebuild`; dựng lại toàn bộ chuỗi BTC trên máy demo từ tin đã thu thập từ 16/12.
-- [ ] 26/12 sáng: nối vào worker sentiment; `GET /api/news/sentiment-series`; giao hàm đọc cho B.
-- [ ] 26/12: backfill dataset benchmark BTCUSDT `1h` từ 01/06/2026 đến 01/09/2026 (khác dataset search để không đụng experiment của demo); viết `benchmark.py`; `--generate` 200 candidate.
-- [ ] 27/12: chạy benchmark với 1, 2, 4 worker, mỗi cấu hình 3 lần, lấy trung vị. Điều kiện: service `sentiment` tắt, không có search run nào đang chạy, máy cắm sạc, ghi model CPU, số nhân, RAM, giới hạn CPU và RAM của Docker Desktop, hệ điều hành, `code_version`. Thông lượng là số candidate chia cho thời gian từ lúc đẩy job đầu tiên đến khi dòng `completed` cuối cùng xuất hiện.
-- [ ] 27/12: ghi `docs/measurements.md`; so sánh với ước lượng 2 giây mỗi backtest trong tài liệu tổng quan và giải thích nếu 4 worker không nhanh gấp 4 lần (số nhân Docker được dùng, PostgreSQL, Redis).
-- [ ] 27/12–28/12: bổ sung vào `docs/architecture-overview.md` các phần System Context, phân rã container và module, trách nhiệm component, Data Flow, Realtime Flow, Strategy Flow, Search và Backtest Flow, mỗi luồng một sơ đồ mermaid; phần công nghệ và lộ trình scale đã có trong file thì giữ nguyên. Phase 4 hoàn thiện và ghép phần của từng người.
-- [ ] 28/12: viết ADR nháp "lưu chuỗi sentiment theo giờ tách khỏi model" tại `docs/adr/`; chạy diễn tập lỗi số 2.
+- [ ] Migration, bảng `sentiment_hourly` trong `backend/app/news/models.py`, hàm tính lại khung giờ; báo nhóm trước khi gộp migration.
+- [ ] Hàm đọc chuỗi, lệnh `--rebuild`; dựng lại toàn bộ chuỗi BTC trên máy demo từ tin đã thu thập từ giữa phase 1.
+- [ ] Nối vào worker sentiment; `GET /api/news/sentiment-series`; giao hàm đọc cho B.
+- [ ] Backfill dataset benchmark BTCUSDT `1h` từ 01/06/2026 đến 01/09/2026 (khác dataset search để không đụng experiment của demo); viết `benchmark.py`; `--generate` 200 candidate.
+- [ ] Chạy benchmark với 1, 2, 4 worker, mỗi cấu hình 3 lần, lấy trung vị. Điều kiện: service `sentiment` tắt, không có search run nào đang chạy, máy cắm sạc, ghi model CPU, số nhân, RAM, giới hạn CPU và RAM của Docker Desktop, hệ điều hành, `code_version`. Thông lượng là số candidate chia cho thời gian từ lúc đẩy job đầu tiên đến khi dòng `completed` cuối cùng xuất hiện.
+- [ ] Ghi `docs/measurements.md`; so sánh với ước lượng 2 giây mỗi backtest trong tài liệu tổng quan và giải thích nếu 4 worker không nhanh gấp 4 lần (số nhân Docker được dùng, PostgreSQL, Redis).
+- [ ] Bổ sung vào `docs/architecture-overview.md` các phần System Context, phân rã container và module, trách nhiệm component, Data Flow, Realtime Flow, Strategy Flow, Search và Backtest Flow, mỗi luồng một sơ đồ mermaid; phần công nghệ và lộ trình scale đã có trong file thì giữ nguyên. Phase 4 hoàn thiện và ghép phần của từng người.
+- [ ] Viết ADR nháp "lưu chuỗi sentiment theo giờ tách khỏi model" tại `docs/adr/`; chạy diễn tập lỗi số 2.
 
 Test phải viết:
 
@@ -212,11 +212,11 @@ Test phải viết:
 - `backend/tests/api/test_news_api.py` (thêm): `GET /api/news/sentiment-series` lọc đúng coin và khoảng.
 - `backend/tests/search/test_benchmark.py`: `--generate` hai lần với cùng seed cho cùng file; `--reset` chỉ xóa experiment của dataset benchmark.
 
-Mốc cuối phase của D: `sentiment_hourly` có dữ liệu BTC từ 16/12; `docs/measurements.md` có bảng 1, 2, 4 worker kèm cách đo; `docs/architecture-overview.md` có bản đầu của bảy phần theo mục 45.3.
+Mốc cuối phase của D: `sentiment_hourly` có dữ liệu BTC từ giữa phase 1; `docs/measurements.md` có bảng 1, 2, 4 worker kèm cách đo; `docs/architecture-overview.md` có bản đầu của bảy phần theo mục 45.3.
 
-### Bước 9 và 10 của kịch bản demo (B và C, 28/12, khoảng 1 giờ)
+### Bước 9 và 10 của kịch bản demo (B và C, ngày 4, khoảng 1 giờ)
 
-Search run của phase 2 dùng dữ liệu từ 01/09 đến 01/12, khi đó chưa có tin, nên SentimentStrategy sẽ chỉ trả `HOLD`. Bước 9 và 10 chạy trên dataset nằm trong khoảng đã có tin: BTCUSDT `15m` từ 17/12 đến 27/12 (A backfill trước 27/12).
+Search run của phase 2 dùng dữ liệu từ 01/09 đến 01/12, khi đó chưa có tin, nên SentimentStrategy sẽ chỉ trả `HOLD`. Bước 9 và 10 chạy trên dataset nằm trong khoảng đã có tin: BTCUSDT `15m` từ lúc bắt đầu có tin (giữa phase 1) đến ngày 3 của phase này (A backfill trước ngày 3).
 
 - [ ] Bước 9: trên bảng điều khiển, thêm `news_sentiment` vào danh sách strategy của search space.
 - [ ] Bước 10: tạo search run mới với `domain_guided`, nhóm bắt buộc `information`, nhóm tùy chọn `trend`, `momentum`, `structure`, `max_children` là 3; leaderboard hiện các tổ hợp kiểu MA với RSI với Sentiment, MA với Support/Resistance với Sentiment; bấm một dòng thì chart hiện overlay sentiment ở pane riêng.
@@ -280,7 +280,7 @@ Cắt từ trên xuống, dừng khi đủ thời gian:
 
 Không cắt: Domain-guided generator, reconnect và bù nến, diễn tập MACD, benchmark worker. Các mục này trả lời trực tiếp câu hỏi vấn đáp.
 
-## Buổi ghép cuối phase (28/12, khoảng 2 giờ)
+## Buổi ghép cuối phase (ngày 4, khoảng 2 giờ)
 
 - [ ] Chạy ba diễn tập lỗi và bước 1 đến 10 của kịch bản demo liền một mạch trên máy demo, không refresh trang.
 - [ ] Đối chiếu sáu mốc kiểm tra của bản tổng quát: MACD, đổi generator, rút mạng, tắt sentiment, bước 9 và 10, bảng benchmark.
@@ -330,10 +330,10 @@ Phase đạt khi:
 | Rủi ro | Cách xử lý |
 |---|---|
 | Phase 2 trễ, phase 3 bắt đầu muộn | Cắt theo thứ tự ở trên; bốn mục "Không cắt" làm trước mọi thứ khác |
-| Hai ngày cuối tuần (26, 27/12) khó gặp nhau | Điểm giao nhau đặt vào tối 26/12 và tối 27/12; ghép qua pull request, không cần ngồi cùng nhau |
-| Tin lịch sử quá ít để SentimentStrategy có tín hiệu | Dùng dataset `15m` từ 17/12; nếu ngưỡng 0,5 không cho trade nào, hạ khoảng ngưỡng trong `StrategyMeta`; nói rõ với giảng viên đây là bài toán kiến trúc, không phải lãi lỗ |
-| Support/Resistance hoặc strategy khác thất bại test look-ahead | Sửa ngay 25–26/12 vì kết quả leaderboard của phase 2 có thể sai; chạy lại search sau khi sửa |
-| RQ không tự xử lý job của worker bị `kill` như mong đợi | Thử nghiệm 25/12 sáng quyết định cách làm; `recovery.py` là phương án tự đẩy lại khi RQ không làm |
+| Ngày 2 và ngày 3 cả nhóm khó gặp nhau | Điểm giao nhau đặt vào tối ngày 2 và tối ngày 3; ghép qua pull request, không cần ngồi cùng nhau |
+| Tin lịch sử quá ít để SentimentStrategy có tín hiệu | Dùng dataset `15m` từ lúc bắt đầu có tin; nếu ngưỡng 0,5 không cho trade nào, hạ khoảng ngưỡng trong `StrategyMeta`; nói rõ với giảng viên đây là bài toán kiến trúc, không phải lãi lỗ |
+| Support/Resistance hoặc strategy khác thất bại test look-ahead | Sửa ngay trong ngày 1 và 2 vì kết quả leaderboard của phase 2 có thể sai; chạy lại search sau khi sửa |
+| RQ không tự xử lý job của worker bị `kill` như mong đợi | Thử nghiệm sáng ngày 1 quyết định cách làm; `recovery.py` là phương án tự đẩy lại khi RQ không làm |
 | Thời gian chờ phát hiện worker chết dài, diễn tập bị chậm | `BACKTEST_JOB_TIMEOUT_SECONDS` đặt 60 giây trên máy demo |
 | Job id không đổi khi tin mới được thu thập cho cùng khoảng, kết quả cũ của `news_sentiment` bị giữ lại | Chạy bước 10 trên dataset có `end_time` đã qua và đã đủ tin; ghi vào đề xuất sửa hợp đồng |
 | Benchmark bị nhiễu do máy đang làm việc khác | Đo 3 lần lấy trung vị, tắt service `sentiment`, ghi rõ điều kiện; không so sánh số giữa hai máy khác nhau |
@@ -342,7 +342,7 @@ Phase đạt khi:
 
 ## Đề xuất sửa hợp đồng
 
-Phase 3 không tự sửa phase 0; các mục dưới đây cần cả nhóm duyệt trưa 25/12 rồi gắn tag hợp đồng tiếp theo:
+Phase 3 không tự sửa phase 0; các mục dưới đây cần cả nhóm duyệt trưa ngày 1 rồi gắn tag hợp đồng tiếp theo:
 
 - `StrategyMeta` thêm `required_inputs` (danh sách tên đầu vào, mặc định rỗng). `StrategyContext` thêm `inputs` (bảng theo tên đầu vào, mặc định rỗng). Đầu vào `sentiment` có cột thời điểm kết thúc khung giờ, `avg_score`, `news_count`.
 - Thêm hàm đổi `timeframe` sang mili giây vào `contracts/market.py` nếu phase 1 và 2 chưa có, vì cả ingest, gap filler và SentimentStrategy cần thời điểm đóng của nến.
@@ -353,4 +353,4 @@ Phase 3 không tự sửa phase 0; các mục dưới đây cần cả nhóm duy
 ## Câu hỏi còn mở
 
 - Đã chốt: không đưa `inputs_version` vào cách tính `job_id`, chỉ lưu để truy vết. `news_sentiment` chỉ chạy trên dataset có `end_time` đã qua, khi tin của khoảng đó đã thu thập xong. Đây là hạn chế đã biết, ghi vào tài liệu kiến trúc.
-- Kịch bản demo của phase 4 nên chạy bước 3 trên cùng dataset `15m` từ 17/12 với bước 10 để hai lần search so sánh được với nhau, hay giữ dataset `1h` từ 01/09?
+- Kịch bản demo của phase 4 nên chạy bước 3 trên cùng dataset `15m` (từ lúc bắt đầu có tin) với bước 10 để hai lần search so sánh được với nhau, hay giữ dataset `1h` từ 01/09?
